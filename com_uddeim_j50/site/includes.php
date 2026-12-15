@@ -400,12 +400,12 @@ function uddeIMmarkFlagged($myself, $messageid, $limit, $limitstart, $item_id, $
 	uddeJSEFredirect($redirecturl);
 }
 
-function uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name, $pmessage, $error, $config) {
+function uddeIMmenuWriteform($myself, $my_gid, $item_id, $to_name, $pmessage, $error, $config, $rejectedRecipient = null) {
 	uddeIMprintMenu($myself, 'new', $item_id, $config);
 	echo "<div id='uddeim-m'>\n";
 	$to_name=stripslashes($to_name);
 	$pmessage=stripslashes($pmessage);
-	uddeIMdrawWriteform($myself, $my_gid, $item_id, "", $to_name, $pmessage, 0, 0, $error, 0, $config);
+	uddeIMdrawWriteform($myself, $my_gid, $item_id, "", $to_name, $pmessage, 0, 0, $error, 0, $config, $rejectedRecipient === null ? null : array_map('stripslashes', (array)$rejectedRecipient));
 	echo "</div>\n<div id='uddeim-bottomborder'>".uddeIMcontentBottomborder($myself, $item_id, 'standard', 'none', $config)."</div>\n";
 }
 
@@ -1358,7 +1358,7 @@ function uddeIMdoShowConnections($myself, $my_gid, $config) {
 	}
 }
 
-function uddeIMreplaceListsWithNames(&$thelist, $myself, $config) {
+function uddeIMreplaceListsWithNames(&$thelist, $myself, $config, &$rejectedLists = null) {
 	$database = uddeIMgetDatabase();
 
 	$ok = 1;
@@ -1410,14 +1410,20 @@ function uddeIMreplaceListsWithNames(&$thelist, $myself, $config) {
 					}
 					$objs[$key] = $obj;
 				} else {
-					$objs[$key] = "(".$obj.")";
+					if (is_array($rejectedLists))
+						$rejectedLists[] = $obj;
+					else
+						$objs[$key] = "(".$obj.")";
 					$ok = 0;	// error
 				}
 			} else {
 				// we have no list, so check if we have a user with this name
 				$ret = uddeIMgetIDfromName($obj, $config, true);
 				if (!$ret) {	// no there is no user with that name or user is blocked
-					$objs[$key] = "(".$obj.")";
+					if (is_array($rejectedLists))
+						$rejectedLists[] = $obj;
+					else
+						$objs[$key] = "(".$obj.")";
 					$ok = 0;	// error
 				}
 			}
@@ -1430,7 +1436,7 @@ function uddeIMreplaceListsWithNames(&$thelist, $myself, $config) {
 	return $ok;
 }
 
-function uddeIMdrawWriteform($myself, $my_gid, $item_id, $backto, $recipname, $pmessage, $messageid, $dwf_isreply, $dwf_errorcode, $dwf_sysgm, $config) {
+function uddeIMdrawWriteform($myself, $my_gid, $item_id, $backto, $recipname, $pmessage, $messageid, $dwf_isreply, $dwf_errorcode, $dwf_sysgm, $config, $rejectedRecipient = null) {
 	$pathtouser  = uddeIMgetPath('user');
 	$pathtosite  = uddeIMgetPath('live_site');
 
@@ -1555,11 +1561,13 @@ function uddeIMdrawWriteform($myself, $my_gid, $item_id, $backto, $recipname, $p
 
 				echo "<input type='hidden' name='to_id' value='' />";
 				echo "<input type='hidden' name='messageid' value='".$messageid."' />";
+				$rejectedTokens = array_values(array_filter((array)$rejectedRecipient, function($name) { return $name !== ''; }));
+				$recipientErrorAttr = !$rejectedTokens ? '' : " data-rejected-recipient='".htmlspecialchars(json_encode($rejectedTokens, JSON_INVALID_UTF8_SUBSTITUTE), ENT_QUOTES | ENT_SUBSTITUTE, $config->charset)."' data-recipient-original='".htmlspecialchars($recipname, ENT_QUOTES | ENT_SUBSTITUTE, $config->charset)."'";
 				if (!($config->flags & 0x04)) {
-					echo "<input type='text' ".$errorstyle."name='to_name' id='input_to_name' value='".htmlentities($recipname, ENT_QUOTES, $config->charset)."' />&nbsp;";
+					echo "<input type='text' ".$errorstyle."name='to_name' id='input_to_name' value='".htmlentities($recipname, ENT_QUOTES, $config->charset)."'".$recipientErrorAttr." />&nbsp;";
 				} else {
-					echo "<span ".$errorstyle.">".htmlentities($recipname, ENT_QUOTES, $config->charset)."</span>";
-					echo "<input type='hidden' name='to_name' id='input_to_name' value='".htmlentities($recipname, ENT_QUOTES, $config->charset)."' />&nbsp;";
+					echo "<span id='uddeim-recipient-display' ".$errorstyle.">".htmlentities($recipname, ENT_QUOTES, $config->charset)."</span>";
+					echo "<input type='hidden' name='to_name' id='input_to_name' value='".htmlentities($recipname, ENT_QUOTES, $config->charset)."'".$recipientErrorAttr." />&nbsp;";
 				}
 				echo "</span>";
 

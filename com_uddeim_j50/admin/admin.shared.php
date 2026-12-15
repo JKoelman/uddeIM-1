@@ -559,10 +559,11 @@ function uddeIMdoShowAllUsers($myself, $my_gid, $config, $mode, $enabled=1, $def
 		$rows = array();
 	
 	if ($mode==1) {					// CREATE NEW MESSAGE
+		$syncRecipient = "var label=document.getElementById('uddeim-recipient-display'); if(label){label.textContent=f.value;} ";
 		if ($config->allowmultipleuser)
-			$allnames="<select size=\"1\" class=\"inputbox\" name=\"userlist\" onchange=\"document.sendeform.to_name.value=(document.sendeform.to_name.value.length>0 && document.sendeform.userlist.value.length>0) ? document.sendeform.to_name.value+'".$sep."'+document.sendeform.userlist.value : document.sendeform.userlist.value; return false;\">";
+			$allnames="<select size=\"1\" class=\"inputbox\" name=\"userlist\" onchange=\"var f=document.sendeform.to_name, v=document.sendeform.userlist.value, rejected=f.getAttribute('data-rejected-recipient'); if(v.length>0 && rejected!==null && f.value===f.getAttribute('data-recipient-original')){var tokens=JSON.parse(rejected);f.value=f.value.split('".$sep."').filter(function(x){return tokens.indexOf(x.trim())===-1;}).join('".$sep."');} f.removeAttribute('data-rejected-recipient'); f.removeAttribute('data-recipient-original'); f.value=(f.value.length>0 && v.length>0) ? f.value+'".$sep."'+v : v; ".$syncRecipient."return false;\">";
 		else
-			$allnames="<select size=\"1\" class=\"inputbox\" name=\"userlist\" onchange=\"document.sendeform.to_name.value=document.sendeform.userlist.value; return false;\">";
+			$allnames="<select size=\"1\" class=\"inputbox\" name=\"userlist\" onchange=\"var f=document.sendeform.to_name; f.value=document.sendeform.userlist.value; f.removeAttribute('data-rejected-recipient'); f.removeAttribute('data-recipient-original'); ".$syncRecipient."return false;\">";
 		$allnames.="<option value=\"\">&nbsp;</option>";
 		foreach ($rows as $row) {
 			$allnames.="<option value=\"".$row->displayname."\">".$row->displayname."</option>";
