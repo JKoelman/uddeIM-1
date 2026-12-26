@@ -26,6 +26,30 @@ $sortLink = fn (string $column): string => !isset($this->sortLinks[$column]) ? '
 <form method="post" name="messages" action="<?php echo $this->formAction; ?>">
 <?php echo HTMLHelper::_('form.token'); ?>
 <div id="uddeim-overview">
+<?php if ($this->config->templatedir === 'modern') : ?>
+<div class="udde-modern-compact-list">
+    <div class="udde-modern-list-controls"><label><input type="checkbox" name="arcmes[]" value="" onclick="wiglwogl(this);" /> <?php echo _UDDEIM_CHECKALL; ?></label>
+    <span><?php echo _UDDEIM_FROM_IN . $sortLink('user'); ?> · <?php echo _UDDEIM_DATE . $sortLink('date'); ?></span></div>
+    <?php foreach ($this->items as $item) : ?>
+    <article class="udde-modern-list-item<?php echo $item->unread ? ' udde-modern-unread' : ''; ?>">
+        <input type="checkbox" name="arcmes[]" value="<?php echo $item->id; ?>" aria-label="<?php echo _UDDEIM_MESSAGE . ' ' . $item->id; ?>" />
+        <div class="udde-modern-list-content">
+            <div class="udde-modern-list-sender udde-modern-sender-name"><?php if (stripos($item->user, 'uddeim-tn') === false) : ?><span class="udde-modern-sender-avatar" aria-hidden="true"><?php echo htmlspecialchars(mb_strtoupper(mb_substr(trim(html_entity_decode(strip_tags($item->user), ENT_QUOTES, 'UTF-8')), 0, 1, 'UTF-8'), 'UTF-8'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span><?php endif; ?><span><?php echo $item->user; ?></span></div>
+            <a class="udde-modern-list-preview" href="<?php echo $item->url; ?>"><?php echo $item->text; ?></a>
+            <div class="udde-modern-list-meta"><?php echo $item->date; ?> <?php echo $item->readStatus . ($item->attachments ? $image('attachment.gif', _UDDEIM_ATTACHMENT) : '') . $item->flagStatus; ?></div>
+            <details class="udde-modern-list-actions"><summary><span class="icon-ellipsis-h" aria-hidden="true"></span> <?php echo \Joomla\CMS\Language\Text::_('COM_UDDEIM_MODERN_ACTIONS'); ?></summary><div class="udde-modern-list-menu">
+            <?php foreach ($item->actions as $key => $action) : ?>
+                <a href="<?php echo $action['url']; ?>"<?php if ($key === 'delete') : ?> class="udde-modern-delete"<?php endif; ?>><span aria-hidden="true" class="<?php echo ['forward' => 'icon-share', 'archive' => 'icon-archive', 'delete' => 'icon-trash'][$key] ?? 'icon-ellipsis-h'; ?>"></span><span><?php echo $action['label']; ?></span></a>
+            <?php endforeach; ?>
+            </div></details>
+        </div>
+    </article>
+    <?php endforeach; ?>
+    <?php if ($this->config->bottomlineicons) : ?>
+        <a href="#" onclick="inboxDelete('<?php echo $this->deleteUrl; ?>'); return false;"><?php echo _UDDEIM_TRASHCHECKED; ?></a>
+    <?php endif; ?>
+</div>
+<?php else : ?>
 <table cellpadding="7" width="100%">
     <tr>
         <th style="text-align:center;" class="sectiontableheader"><input type="checkbox" name="arcmes[]" value="" onclick="wiglwogl(this);" title="<?php echo _UDDEIM_CHECKALL; ?>" /></th>
@@ -52,5 +76,6 @@ $sortLink = fn (string $column): string => !isset($this->sortLinks[$column]) ? '
         </tr>
     <?php endif; ?>
 </table>
+<?php endif; ?>
 </div>
 </form>

@@ -631,6 +631,15 @@ class DisplayController extends BaseController
         $view->setModel($model, true);
         $view->cryptpass = \uddeIMinputString($this->input->post, 'cryptpass');
         $view->forward = $forward;
+        if ($config->templatedir === 'modern' && !$sent && !$forward) {
+            $inbox = $this->getModel('Inbox', 'Site', ['ignore_request' => true]);
+            $inbox->setState('user.id', $userId);
+            foreach (['filter.user' => 0, 'filter.unread' => 0, 'filter.flagged' => 0,
+                'list.sort' => 0, 'list.start' => 0, 'list.limit' => 10] as $key => $value) {
+                $inbox->setState($key, $value);
+            }
+            $view->setModel($inbox);
+        }
         $view->display();
 
         // A message counts as read once its text is shown, so not when it is forwarded or the password is wrong.

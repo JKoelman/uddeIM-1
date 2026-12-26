@@ -35,6 +35,9 @@ class HtmlView extends MailboxHtmlView
     /** @var string warning that there are too many messages, shown instead of the form */
     public $limitWarning = '';
 
+    /** Internal presentation data, independent of external API permissions. */
+    public ?array $inboxSummary = null;
+
     public function display($tpl = null)
     {
         /** @var \Uddeim\Component\Uddeim\Site\Model\MessageModel $model */
@@ -54,6 +57,20 @@ class HtmlView extends MailboxHtmlView
 
         if (!$this->forward) {
             $this->item = $this->prepareItem($row, $sent, $name, $text, $quote);
+            if (!$sent && $config->templatedir === 'modern' && ($inbox = $this->getModel('Inbox'))) {
+                $this->inboxSummary = ['inboxUrl' => $this->link('inbox'), 'items' => []];
+                foreach ($inbox->getItems($config) as $entry) {
+                    $this->inboxSummary['items'][] = [
+                        'id' => (int) $entry->id,
+                        'sender' => $this->getOtherName($entry, false),
+                        'date' => (string) \uddeLdate($entry->datum, $config, \uddeIMgetUserTZ()),
+                        'unread' => !$entry->toread,
+                        'preview' => in_array((int) $entry->cryptmode, [2, 4], true) ? $this->escapeText(_UDDEIM_PASSWORDREQ) : $this->firstWords($entry),
+                        'picture' => $this->isFromUser($entry) && $entry->fromid && ($config->showcbpic && $entry->fromname || $config->gravatar) ? (string) \uddeIMgetPicOnly($entry->fromid, $config, true) : '',
+                        'url' => $this->linkMessage('show', $entry),
+                    ];
+                }
+            }
         }
 
         $canForward = $this->forward && $config->allowforwards;
