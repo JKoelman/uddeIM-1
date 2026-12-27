@@ -185,4 +185,20 @@ abstract class MailboxHtmlView extends BaseHtmlView
     {
         return '&nbsp;' . $GLOBALS[\uddeIMisOnline($userId) ? 'uddeicons_onlinepic' : 'uddeicons_offlinepic'];
     }
+    /** The first words of a message, escaped for output. */
+    protected function firstWords(object $row): string
+    {
+        $config = $this->config;
+        $text   = \uddeIMgetMessage($row->message, $this->cryptpass, $row->cryptmode, $row->crypthash, $config->cryptkey);
+
+        if ($row->systemflag || $config->allowbb) {
+            $text = \uddeIMbbcode_strip($text);
+        }
+
+        $text = \uddeIMteaser(stripslashes($text ?? ''), $config->firstwordsinbox, $config->quotedivider, $config->languagecharset);
+
+        return str_replace(
+            ['&amp;#', '&amp;&lt;/br&gt;'], ['&#', ' '], htmlspecialchars($text, ENT_QUOTES, $config->charset)
+        );
+    }
 }

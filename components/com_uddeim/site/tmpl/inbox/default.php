@@ -10,11 +10,20 @@ defined('_JEXEC') or die;
 /** @var \Uddeim\Component\Uddeim\Site\View\Inbox\HtmlView $this */
 ?>
 <?php echo $this->menu; ?>
+<?php $workspace = $this->config->templatedir === 'modern' && !empty($this->items); ?>
+<?php if ($workspace) : ?><div class="udde-modern-workspace udde-modern-landing"><div class="udde-modern-detail-pane"><?php endif; ?>
 <div id="uddeim-m">
 <?php echo $this->filterTop; ?>
 <?php echo $this->searchBar; ?>
 <?php if (!$this->items) : ?>
-    <?php echo $this->emptyMessage; ?>
+    <?php if ($this->config->templatedir === 'modern') : ?>
+        <div class="udde-modern-empty-state">
+            <span class="icon-inbox" aria-hidden="true"></span>
+            <?php echo $this->emptyMessage; ?>
+        </div>
+    <?php else : ?>
+        <?php echo $this->emptyMessage; ?>
+    <?php endif; ?>
 <?php else : ?>
     <?php echo $this->loadTemplate('list'); ?>
     <div id="uddeim-pagenav"><?php if ($this->pagination) : ?>
@@ -34,4 +43,10 @@ defined('_JEXEC') or die;
     <?php echo $this->filterBottom; ?>
 <?php endif; ?>
 </div>
+<?php if ($workspace) : ?>
+</div><aside class="udde-modern-placeholder">
+    <span class="icon-envelope-open" aria-hidden="true"></span>
+    <h2><?php echo \Joomla\CMS\Language\Text::_('COM_UDDEIM_MODERN_SELECT_MESSAGE'); ?></h2>
+</aside></div>
+<?php endif; ?>
 <div id="uddeim-bottomborder"><?php echo $this->footer; ?></div>

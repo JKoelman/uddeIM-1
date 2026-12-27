@@ -14,7 +14,14 @@ defined('_JEXEC') or die;
 <?php echo $this->filterTop; ?>
 <?php echo $this->searchBar; ?>
 <?php if (!$this->items) : ?>
-    <?php echo $this->emptyMessage; ?>
+    <?php if ($this->config->templatedir === 'modern') : ?>
+        <div class="udde-modern-empty-state">
+            <span class="icon-envelope" aria-hidden="true"></span>
+            <?php echo $this->emptyMessage; ?>
+        </div>
+    <?php else : ?>
+        <?php echo $this->emptyMessage; ?>
+    <?php endif; ?>
 <?php else : ?>
     <?php echo $this->loadTemplate('list'); ?>
     <?php if ($this->pagination) : ?>
