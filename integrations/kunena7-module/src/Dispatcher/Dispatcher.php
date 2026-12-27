@@ -30,6 +30,14 @@ final class Dispatcher extends AbstractModuleDispatcher
     }
 
     /**
+     * Only the language files of this module itself. Older versions left theirs in the language folder of Joomla.
+     */
+    protected function loadLanguage(): void
+    {
+        $this->getApplication()->getLanguage()->load('mod_uddeimmodern', JPATH_SITE . '/modules/mod_uddeimmodern');
+    }
+
+    /**
      * inboxUrl and unread. The API decides who may see them: no guests, and no blocked, locked or banned users.
      */
     private function getInbox(): ?array

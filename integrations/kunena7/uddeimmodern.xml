@@ -10,16 +10,11 @@
 	<files>
 		<folder plugin="uddeimmodern">services</folder>
 		<folder>src</folder>
+		<folder>language</folder>
 	</files>
 	<media destination="plg_system_uddeimmodern" folder="media">
 		<folder>css</folder>
 	</media>
-	<languages folder="language">
-		<language tag="en-GB">en-GB/plg_system_uddeimmodern.ini</language>
-		<language tag="en-GB">en-GB/plg_system_uddeimmodern.sys.ini</language>
-		<language tag="nl-NL">nl-NL/plg_system_uddeimmodern.ini</language>
-		<language tag="nl-NL">nl-NL/plg_system_uddeimmodern.sys.ini</language>
-	</languages>
 	<config>
 		<fields name="params">
 			<fieldset name="basic">
