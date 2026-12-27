@@ -46,7 +46,8 @@ $separateParts = @(
     @('integrations/community-builder/cb2_plug_pms_uddeim',             'cb2_plug_pms_uddeim'),
     @('integrations/community-builder/cb2_plug_pms_uddeim_blocking',    'cb2_plug_pms_uddeim_blocking'),
     @('integrations/community-builder/cb2_plug_pms_uddeim_inbox',       'cb2_plug_pms_uddeim_inbox'),
-    @('integrations/community-builder/cb2_plug_pms_uddeim_profilelink', 'cb2_plug_pms_uddeim_profilelink')
+    @('integrations/community-builder/cb2_plug_pms_uddeim_profilelink', 'cb2_plug_pms_uddeim_profilelink'),
+    @('integrations/kunena7',                                           'plg_system_uddeimmodern')
 )
 $documentation = @('DEVELOPER', 'LICENSES', 'README')
 

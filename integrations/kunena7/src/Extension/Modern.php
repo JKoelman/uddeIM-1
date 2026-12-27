@@ -88,15 +88,22 @@ final class Modern extends CMSPlugin implements SubscriberInterface {
     $nav=$menu;
     while ($nav->parentNode && $nav->parentNode!==$root) $nav=$nav->parentNode;
     if ($nav->parentNode!==$root || $nav->localName!=='nav') return;
+    // Kunena 8 sets its color scheme in a script next to the navigation, and has a second bar on phones that opens the menu.
+    $keep=static function($child) use ($nav): bool {
+     if ($child===$nav || in_array($child->localName,['script','style'],true)) return true;
+     if ($child->localName!=='nav') return false;
+     foreach ($child->getElementsByTagName('button') as $button) if ($button->getAttribute('data-bs-target')==='#offcanvasKunena') return true;
+     return false;
+    };
+    foreach (iterator_to_array($root->childNodes) as $child) if (!$keep($child)) $root->removeChild($child);
     // The inbox is open, so the forum page below it is no longer the current menu item.
     $own=null;
     foreach ($nav->getElementsByTagName('li') as $li) if (str_contains((string)$li->getAttribute('class'),'udde-kunena-menu')) { $own=$li; break; }
-    foreach (['li','a'] as $tag) foreach ($nav->getElementsByTagName($tag) as $node) {
+    foreach (['li','a'] as $tag) foreach ($root->getElementsByTagName($tag) as $node) {
      if ($own && ($node===$own || $node->parentNode===$own)) continue;
      if ($node->hasAttribute('class')) $node->setAttribute('class',trim(preg_replace('~(^|\s)(active|current)(?=\s|$)~','',$node->getAttribute('class'))));
      $node->removeAttribute('aria-current');
     }
-    foreach (iterator_to_array($root->childNodes) as $child) if ($child!==$nav) $root->removeChild($child);
     $fragment=$doc->createElement('div');
     if ($legacy) {
      $panelDoc = new \DOMDocument('1.0', 'UTF-8');
