@@ -117,6 +117,7 @@ class HtmlView extends MailboxHtmlView
         $isUser   = $sent || $this->isFromUser($row);
         $reported = !$sent && $config->reportspam && \uddeIMgetSpamStatus($row->id);
 
+        $name = $this->escapeName($name);
         // The program for e-mail starts with the same text as the form.
         $user = $hasName && $isUser && $config->showcblink ? \uddeIMgetLinkOnly($otherId, $name, $config) : $name;
         if (!$hasName && !$otherId) {

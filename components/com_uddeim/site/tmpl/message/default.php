@@ -11,7 +11,7 @@ defined('_JEXEC') or die;
 <?php echo $this->menu; ?>
 <?php
 $summary = $this->inboxSummary;
-$escape = static fn($value) => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$escape = static fn($value) => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
 ?>
 <?php if ($summary !== null) : ?>
 <div class="udde-modern-workspace">

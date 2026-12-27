@@ -61,7 +61,7 @@ class HtmlView extends MessageListHtmlView
 
         // The same name as in the list of conversations, also for public users.
         $name = $rows[0]->toid == $this->userId ? $rows[0]->fromname : $rows[0]->toname;
-        $this->partnerName = (string) \uddeIMevaluateUsername($name, $this->partnerId, null);
+        $this->partnerName = $this->escapeName(\uddeIMevaluateUsername($name, $this->partnerId, null));
 
         if (
             $config->blocksystem && $this->partnerId && $this->partnerId != $this->userId
@@ -229,7 +229,7 @@ class HtmlView extends MessageListHtmlView
     private function describeSender(object $row): string
     {
         $config = $this->config;
-        $name   = (string) ($row->systemflag
+        $name   = $this->escapeName($row->systemflag
             ? $row->systemmessage
             : \uddeIMevaluateUsername($row->fromname, $row->fromid, $row->publicname));
         $isUser = $row->fromname && $this->isFromUser($row);
@@ -264,7 +264,7 @@ class HtmlView extends MessageListHtmlView
         if ($config->postboxavatars) {
             $name = \uddeIMgetPicOnly($row->fromid, $config, false);
         } else {
-            $name = \uddeIMevaluateUsername($row->toname, $row->toid, $row->publicname);
+            $name = $this->escapeName(\uddeIMevaluateUsername($row->toname, $row->toid, $row->publicname));
             if ($config->showcblink && $row->toname) {
                 $name = \uddeIMgetLinkOnly($row->toid, $name, $config);
             }

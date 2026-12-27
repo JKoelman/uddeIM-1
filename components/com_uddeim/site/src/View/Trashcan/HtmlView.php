@@ -74,7 +74,7 @@ class HtmlView extends MessageListHtmlView
             $name   = $row->systemmessage;
         }
 
-        $user = ($sent ? '&gt;' : '&lt;') . ' ' . $name;
+        $user = ($sent ? '&gt;' : '&lt;') . ' ' . $this->escapeName($name);
 
         return (object) [
             'id'          => (int) $row->id,
