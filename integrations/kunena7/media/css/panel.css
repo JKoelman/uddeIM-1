@@ -3,3 +3,10 @@
 .udde-kunena-grid{grid-template-columns:minmax(7rem,1fr) minmax(0,2fr) minmax(0,3fr)}.udde-kunena-preview{min-width:0;border-inline-start:1px solid var(--bs-border-color,GrayText);padding-inline-start:1rem}.udde-kunena-text{white-space:pre-wrap;overflow-wrap:anywhere}.udde-kunena-preview-link{min-height:44px;display:inline-flex;align-items:center}@media(max-width:800px){.udde-kunena-grid{grid-template-columns:1fr}.udde-kunena-preview{border-inline-start:0;padding-inline-start:0}}
 
 .udde-kunena-avatar{width:36px;height:36px;border-radius:50%;object-fit:cover;display:inline-grid;place-items:center;flex:none;background:var(--bs-secondary-bg,Canvas);color:inherit}
+
+.udde-kunena-grid li{align-items:center;justify-content:flex-start}.udde-kunena-grid li time{margin-inline-start:auto}
+.udde-kunena-grid img.udde-kunena-avatar{height:36px;padding:0;border:0}.udde-kunena-grid nav a,.udde-kunena-grid li>a{display:inline-flex;align-items:center;min-height:32px}
+/* Kunena removes the outline of focused links with !important. */
+#kunena .udde-kunena-panel .udde-kunena-grid a:focus-visible,#kunena .udde-kunena-panel summary:focus-visible{outline:2px solid currentColor!important;outline-offset:2px}
+@media(max-width:800px){.udde-kunena-grid nav{column-gap:1rem;row-gap:0}.udde-kunena-grid nav a,.udde-kunena-grid li>a{min-height:44px}}
+@media(max-width:800px) and (min-width:601px){.udde-kunena-grid nav{flex-direction:row;flex-wrap:wrap}}

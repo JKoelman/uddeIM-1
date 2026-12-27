@@ -1,6 +1,7 @@
 <?php
 namespace Uddeim\Plugin\System\Modern\Extension;
 defined('_JEXEC') or die;
+use Joomla\CMS\Date\Date;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Component\ComponentHelper;
@@ -27,22 +28,29 @@ final class Modern extends CMSPlugin implements SubscriberInterface {
    if ($preview && ((int)$preview->toid!==(int)$user->id || $preview->archived || $preview->held)) $preview=null;
    $e=static fn($s)=>htmlspecialchars((string)$s,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
    $nl=str_starts_with($app->getLanguage()->getTag(),'nl');
-   $labels=$nl?['Privéberichten','ongelezen','Inbox','Verzonden','Archief','Prullenbak','Nieuw bericht','Geen berichten']:['Private messages','unread','Inbox','Sent','Archive','Trash','New message','No messages'];
-   $uri=clone Uri::getInstance(); $uri->delVar('udde_preview'); $uri->setVar('udde_inbox',1);
+   $labels=$nl?['Privéberichten','ongelezen','Inbox','Verzonden','Archief','Prullenbak','Nieuw bericht','Geen berichten','Terug naar forum']:['Private messages','unread','Inbox','Sent','Archive','Trash','New message','No messages','Back to forum'];
+   $forum=clone Uri::getInstance(); $forum->delVar('udde_preview'); $forum->delVar('udde_inbox');
+   $uri=clone $forum; $uri->setVar('udde_inbox',1);
    $this->menu='<li class="nav-item udde-kunena-menu'.($active?' active':'').'"><a class="nav-link'.($active?' active':'').'"'.($active?' aria-current="page"':'').' href="'.$e($uri->toString(['path','query'])).'">Inbox ('.(int)$summary['unread'].')</a></li>';
    if ($this->mode==='menu' && !$active) return;
    $h='<section class="udde-kunena-panel" aria-label="'.$e($labels[0]).'"><details'.(($selected||$active)?' open':'').'><summary>'.$e($labels[0]).' <span class="udde-kunena-count">'.(int)$summary['unread'].' '.$e($labels[1]).'</span></summary><div class="udde-kunena-grid"><nav aria-label="'.$e($labels[0]).'">';
    foreach (['inbox','outbox','archive','trashcan','compose'] as $i=>$box) $h.='<a href="'.$e($api->getLinkToBox($box,2)).'">'.$e($labels[$i+2]).'</a>';
+   if ($this->mode==='menu') $h.='<a class="udde-kunena-back" href="'.$e($forum->toString(['path','query'])).'">'.$e($labels[8]).'</a>';
    $h.='</nav><div><h3>'.$e($labels[2]).'</h3><ul>';
    if (!$summary['items']) $h.='<li>'.$e($labels[7]).'</li>';
-   foreach ($summary['items'] as $item) { $uri=clone Uri::getInstance(); $uri->setVar('udde_preview',(int)$item['id']); $h.='<li>'.$this->avatar((int)($item['sender_id']??0)).'<a class="'.($item['unread']?'udde-kunena-unread':'').'" href="'.$e($item['url']).'">'.$e($item['sender']).'</a><time datetime="'.gmdate('c',$item['timestamp']).'">'.$e(gmdate('Y-m-d H:i',$item['timestamp'])).' UTC</time><a class="udde-kunena-preview-link" href="'.$e($uri->toString(['path','query'])).'">'.($nl?'Voorbeeld':'Preview').'</a></li>'; }
+   $zone=$user->getTimezone();
+   foreach ($summary['items'] as $item) { $date=new Date($item['timestamp']); $date->setTimezone($zone); $uri=clone Uri::getInstance(); $uri->setVar('udde_preview',(int)$item['id']); $h.='<li>'.$this->avatar((int)($item['sender_id']??0)).'<a class="'.($item['unread']?'udde-kunena-unread':'').'" href="'.$e($item['url']).'">'.$e($item['sender']).'</a><time datetime="'.gmdate('c',$item['timestamp']).'">'.$e($date->format('Y-m-d H:i',true)).'</time><a class="udde-kunena-preview-link" href="'.$e($uri->toString(['path','query'])).'" aria-label="'.$e(($nl?'Voorbeeld':'Preview').': '.$item['sender'].', '.$date->format('Y-m-d H:i',true)).'">'.($nl?'Voorbeeld':'Preview').'</a></li>'; }
    $h.='</ul></div><aside class="udde-kunena-preview"><h3>'.($nl?'Berichtvoorbeeld':'Message preview').'</h3>';
    if ($preview) { $h.='<strong>'.$e($preview->fromname).'</strong><p class="udde-kunena-text">'.$e($preview->text ?? ($nl?'Open het bericht om het wachtwoord in te voeren.':'Open the message to enter its password.')).'</p>'; }
    else { $h.='<p>'.($nl?'Kies een bericht.':'Select a message.').'</p>'; }
    $this->panel=$h.'</aside></div></details></section>';
    $app->getDocument()->getWebAssetManager()->registerAndUseStyle('uddeim.kunena.panel','plg_system_uddeimmodern/panel.css');
    $app->setHeader('Cache-Control','private, no-store, max-age=0',true);
-  } catch (\Throwable $error) { $this->panel=''; $this->menu=''; }
+  } catch (\Throwable $error) { $this->panel=''; $this->menu=''; $this->log($error); }
+ }
+ /** The forum must keep working without the inbox. The reason is in the log of uddeIM. */
+ private function log(\Throwable $error): void {
+  if (class_exists(\Uddeim\Component\Uddeim\Site\Service\Fault::class)) \Uddeim\Component\Uddeim\Site\Service\Fault::log($error,'plg_system_uddeimmodern');
  }
  private function avatar(int $id): string {
   $fallback='<span class="udde-kunena-avatar" aria-hidden="true">&#9679;</span>';
@@ -61,7 +69,8 @@ final class Modern extends CMSPlugin implements SubscriberInterface {
   $app=$this->getApplication(); $body=$app->getBody();
   if ($this->mode==='menu') {
    $body=preg_replace_callback('~(<div\b[^>]*\bid=["\']offcanvasKunena["\'][^>]*>.*?<ul\b[^>]*class=["\'][^"\']*navbar-nav[^"\']*["\'][^>]*>)~is',fn($m)=>$m[1].$this->menu,$body,1,$count);
-   if (!$count) return;
+   if (!$count || !is_string($body)) return;
+   $app->setBody($body); // The Inbox link stays when the forum view cannot be replaced below.
   }
   if ($this->mode==='menu' && $this->panel!=='') {
    // Preserve the native navigation, replace the forum view rather than hiding it.
@@ -79,6 +88,14 @@ final class Modern extends CMSPlugin implements SubscriberInterface {
     $nav=$menu;
     while ($nav->parentNode && $nav->parentNode!==$root) $nav=$nav->parentNode;
     if ($nav->parentNode!==$root || $nav->localName!=='nav') return;
+    // The inbox is open, so the forum page below it is no longer the current menu item.
+    $own=null;
+    foreach ($nav->getElementsByTagName('li') as $li) if (str_contains((string)$li->getAttribute('class'),'udde-kunena-menu')) { $own=$li; break; }
+    foreach (['li','a'] as $tag) foreach ($nav->getElementsByTagName($tag) as $node) {
+     if ($own && ($node===$own || $node->parentNode===$own)) continue;
+     if ($node->hasAttribute('class')) $node->setAttribute('class',trim(preg_replace('~(^|\s)(active|current)(?=\s|$)~','',$node->getAttribute('class'))));
+     $node->removeAttribute('aria-current');
+    }
     foreach (iterator_to_array($root->childNodes) as $child) if ($child!==$nav) $root->removeChild($child);
     $fragment=$doc->createElement('div');
     if ($legacy) {
@@ -90,7 +107,7 @@ final class Modern extends CMSPlugin implements SubscriberInterface {
     }
     $root->appendChild($fragment);
     $app->setBody($doc->saveHTML());
-   } catch (\Throwable $error) { return; }
+   } catch (\Throwable $error) { $this->log($error); }
    return;
   }
   $body=preg_replace_callback('~<div\b[^>]*\bid=["\']kunena["\'][^>]*>~i',fn($m)=>$m[0].$this->panel,$body,1);
