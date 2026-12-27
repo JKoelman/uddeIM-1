@@ -11,13 +11,8 @@
 		<folder module="mod_uddeimmodern">services</folder>
 		<folder>src</folder>
 		<folder>tmpl</folder>
+		<folder>language</folder>
 	</files>
-	<languages>
-		<language tag="en-GB">language/en-GB/mod_uddeimmodern.ini</language>
-		<language tag="en-GB">language/en-GB/mod_uddeimmodern.sys.ini</language>
-		<language tag="nl-NL">language/nl-NL/mod_uddeimmodern.ini</language>
-		<language tag="nl-NL">language/nl-NL/mod_uddeimmodern.sys.ini</language>
-	</languages>
 	<config>
 		<fields name="params">
 			<fieldset name="advanced">

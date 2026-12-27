@@ -346,6 +346,11 @@ New and improved - messages on the pages for visitors and members:
 107.) The Community Builder plugin shows its messages in the page
      instead of in a pop-up window of the browser.
 
+New and improved - accessibility:
+108.) The fields of the message, settings and contact list forms, the
+     checkboxes in the mailboxes and the star to mark a message have a
+     name for screen readers. Some texts next to a checkbox can be clicked.
+
 
 Changes in 5.6.3:
 =================

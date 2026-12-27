@@ -26,6 +26,14 @@ final class Modern extends CMSPlugin implements SubscriberInterface
 {
     protected $autoloadLanguage = true;
 
+    /**
+     * Only the language files of this plugin itself. Older versions left theirs in the language folder of Joomla.
+     */
+    public function loadLanguage($extension = '', $basePath = JPATH_PLUGINS . '/system/uddeimmodern')
+    {
+        return parent::loadLanguage($extension, $basePath);
+    }
+
     /** The item for the menu of the forum. */
     private string $menuItem = '';
 
