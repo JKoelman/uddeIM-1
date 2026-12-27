@@ -351,6 +351,15 @@ New and improved - accessibility:
      checkboxes in the mailboxes and the star to mark a message have a
      name for screen readers. Some texts next to a checkbox can be clicked.
 
+Fixed - lists and settings:
+109.) Modern template: the current page number and "show all" can be read,
+     and words in the Actions menu and the trash are no longer broken.
+110.) After sending a message, an earlier search no longer hides the new
+     message in the outbox.
+111.) A list shows the text of an answer that was written below the quote,
+     instead of only "...".
+112.) The button "Update database" on the settings page can be read.
+
 
 Changes in 5.6.3:
 =================

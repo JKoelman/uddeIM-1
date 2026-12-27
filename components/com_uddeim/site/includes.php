@@ -1029,6 +1029,10 @@ function uddeIMreplyquoteMarkup($string, $quotedivider) {
 
 function uddeIMteaser($ofwhat, $howlong, $quotedivider, $utf8) {
 	$msgparts=explode($quotedivider, $ofwhat, 2);
+	// An answer written below the quote: show that text instead of nothing.
+	if (trim($msgparts[0]) === '' && isset($msgparts[1])) {
+		$msgparts[0] = trim(str_replace($quotedivider, '', $msgparts[1]));
+	}
 	$words=explode(" ", $msgparts[0]);
 	$howmanywords=count($words);
 	$x=0;
