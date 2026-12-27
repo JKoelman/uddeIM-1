@@ -26,7 +26,7 @@ class HtmlView extends MessageListHtmlView
 
     /**
      * id, unread, flagged, encrypted, attachments (number), url, text (first words), date,
-     * user (HTML, the sender), userStyle (attribute), readStatus and flagStatus (HTML),
+     * user (HTML, the sender), picture (HTML, the avatar in the Modern template, can be empty), userStyle (attribute), readStatus and flagStatus (HTML),
      * actions (forward, archive, delete: url, label, icon). An icon is a file name, $this->icon() gives its address.
      */
     protected function prepareItem(object $row, string $pageQuery, string $listQuery): object
@@ -67,12 +67,22 @@ class HtmlView extends MessageListHtmlView
             'text'        => $this->firstWords($row),
             'date'        => $this->formatDate($row->datum),
             'user'        => $this->describeSender($row),
+            'picture'     => $config->templatedir === 'modern' ? $this->describePicture($row) : '',
             'userStyle'   => \uddeIMgetStyleForThumb($config),
             'readStatus'  => \uddeIMreadStatusLink((int) $row->id, (bool) $row->toread, $this->itemId),
             'flagStatus'  => !$config->allowflagged ? '' : "<a href='javascript:uddeIMflgSwitch(\"" . $flag . '","' . $row->id
                 . "\");'>" . $GLOBALS[$row->flagged ? 'uddeicons_flagged' : 'uddeicons_unflagged'] . '</a><br />',
             'actions'     => $actions,
         ];
+    }
+
+    /** The avatar of the sender, or nothing for a guest, the system, or a site without avatars. */
+    private function describePicture(object $row): string
+    {
+        $config = $this->config;
+
+        return !$row->systemflag && $row->fromid && ($config->showcbpic && $row->fromname || $config->gravatar)
+            ? (string) \uddeIMgetPicOnly($row->fromid, $config, true) : '';
     }
 
     private function describeSender(object $row): string

@@ -1,6 +1,6 @@
 # uddeIM Modern inbox module
 
-A site module (`mod_uddeimmodern`) that shows one link to the uddeIM inbox with the number of unread messages. It is in development; there is no public release.
+A site module (`mod_uddeimmodern`) that shows one link to the uddeIM inbox with the number of unread messages. It is in development; there is no public release. It is part of `pkg_uddeim_<version>.zip`, and is not published after the installation.
 
 It works without Kunena and without the plugin [`plg_system_uddeimmodern`](../kunena7/README.md). It uses no iframe and no window, and needs no JavaScript.
 

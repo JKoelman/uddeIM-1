@@ -1,0 +1,147 @@
+/* uddeIM in the Kunena forum. Colors come from the active template (Bootstrap variables), so light and dark both work. */
+
+/* ---- Inbox item in the menu of the forum ---- */
+.udde-forum-count{display:inline-block;min-width:1.5em;padding:.1em .45em;margin-inline-start:.35rem;border-radius:1em;font-size:.8em;font-weight:600;line-height:1.4;text-align:center;color:var(--bs-body-bg,Canvas);background:var(--bs-body-color,CanvasText)}
+#kunena .udde-forum-menu .nav-link{white-space:nowrap}
+
+/* ---- Frame ---- */
+.udde-forum{--udde-surface:var(--agora-surface,var(--bs-body-bg,Canvas));--udde-line:var(--bs-border-color,#dee2e6);--udde-soft:var(--bs-tertiary-bg,rgba(127,127,127,.08));--udde-muted:var(--bs-secondary-color,inherit);margin-block:1rem;padding:1.25rem;border:1px solid var(--udde-line);border-radius:var(--bs-border-radius,.375rem);background:var(--udde-surface);color:var(--bs-body-color,CanvasText);box-shadow:var(--bs-box-shadow-sm,0 .125rem .25rem rgba(0,0,0,.075))}
+.udde-forum #uddeim-topborder:empty,.udde-forum #uddeim-pagenav:empty{display:none}
+#kunena .udde-forum #uddeim :is(a,button,summary,input,textarea,select):is(:focus-visible,#uddeim-navbar2 :focus-visible){outline:2px solid currentColor!important;outline-offset:2px}
+
+/* The Modern template of uddeIM uses these. */
+.udde-forum #uddeim{--udde-modern-surface:var(--udde-surface);--udde-modern-border:var(--udde-line)}
+#kunena .udde-forum #uddeim :is(.udde-modern-list-preview,.udde-modern-list-menu a:not(.udde-modern-delete),.udde-modern-primary,.udde-modern-actions-menu a:not(.udde-modern-delete),#uddeim-navbar2 li:not(.menu-new) a,#uddeim-bottomborder a){color:inherit!important;text-decoration:none}
+#kunena .udde-forum #uddeim .udde-modern-list-preview:hover{text-decoration:underline}
+
+/* ---- Mailboxes ---- */
+.udde-forum #uddeim #uddeim-navbar2{margin:0 0 1.25rem;padding:0 0 1rem;border-bottom:1px solid var(--udde-line)}
+.udde-forum #uddeim #uddeim-navbar2 ul{align-items:center;gap:.25rem}
+.udde-forum #uddeim #uddeim-navbar2 img{display:none}
+.udde-forum #uddeim #uddeim-navbar2 li>*{display:inline-flex;align-items:center;gap:.5rem;min-width:0;min-height:40px;padding:.4rem .8rem;border:0;border-radius:var(--bs-border-radius,.375rem);font-size:.95rem;font-weight:500;color:inherit}
+.udde-forum #uddeim #uddeim-navbar2 .uddeim-activemenu>*{font-weight:700;background:var(--bs-secondary-bg,rgba(127,127,127,.18))}
+.udde-forum #uddeim-navbar2 li>*::before{content:"";width:1.15rem;height:1.15rem;flex:none;background:currentColor;-webkit-mask:var(--udde-icon) center/contain no-repeat;mask:var(--udde-icon) center/contain no-repeat}
+.udde-forum .menu-inbox>*::before{--udde-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 13h4l1.5 3h5L16 13h4M4 13l2.5-8h11L20 13v6H4z'/%3E%3C/svg%3E")}
+.udde-forum .menu-outbox>*::before{--udde-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 3 10 14M21 3l-7 18-4-7-7-4z'/%3E%3C/svg%3E")}
+.udde-forum .menu-new>*::before{--udde-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E")}
+.udde-forum .menu-trashcan>*::before{--udde-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13'/%3E%3C/svg%3E")}
+.udde-forum .menu-archive>*::before{--udde-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4h18v5H3zM5 9v11h14V9M10 13h4'/%3E%3C/svg%3E")}
+.udde-forum .menu-postbox>*::before{--udde-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v11H9l-5 4z'/%3E%3C/svg%3E")}
+.udde-forum .menu-book>*::before{--udde-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 4.5a3.5 3.5 0 0 1 0 6M18.5 14.5c2 .8 3 2.700 3 5.5'/%3E%3C/svg%3E")}
+.udde-forum .menu-settings>*::before{--udde-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4'/%3E%3C/svg%3E")}
+/* Writing is the main action, so it stands apart as a button. */
+.udde-forum #uddeim #uddeim-navbar2 .menu-new{order:9;margin-inline-start:auto}
+.udde-forum #uddeim #uddeim-navbar2 .menu-new>*{color:var(--bs-body-bg,Canvas);background:var(--bs-body-color,CanvasText);font-weight:600}
+
+/* ---- Search and filter ---- */
+.udde-forum #uddeim #uddeim-search{margin-bottom:.75rem}
+/* Clearing makes sense only after a search. */
+.udde-forum #uddeim-search .input-group:has(input:placeholder-shown)+button{display:none}
+.udde-forum #uddeim .udde-modern-landing{display:block}
+.udde-forum #uddeim .udde-modern-placeholder{display:none}
+
+/* ---- List of messages ---- */
+.udde-forum #uddeim #uddeim-overview{overflow:visible;margin-bottom:0}
+.udde-forum #uddeim .udde-modern-list-controls{justify-content:flex-start;padding:.35rem .65rem;border-bottom:1px solid var(--udde-line);font-size:.875rem;color:var(--udde-muted)}
+.udde-forum #uddeim .udde-modern-list-controls>span:not(:has(a)){display:none}
+.udde-forum #uddeim .udde-modern-list-item{position:relative;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.75rem;padding:.6rem .65rem;border-radius:0;border-bottom:1px solid var(--udde-line)}
+.udde-forum #uddeim .udde-modern-list-item.udde-modern-unread{background:var(--udde-soft);box-shadow:inset 3px 0 currentColor}
+.udde-forum #uddeim .udde-modern-list-content{display:grid;grid-template-columns:minmax(8rem,3fr) minmax(0,7fr) auto auto;align-items:center;column-gap:1rem}
+.udde-forum #uddeim .udde-modern-list-preview{min-height:44px;display:flex;align-items:center;padding:0}
+.udde-forum #uddeim .udde-modern-list-item:not(.udde-modern-unread) .udde-modern-list-sender{font-weight:500}
+.udde-forum #uddeim .udde-modern-sender-avatar{background:var(--bs-secondary-bg,rgba(127,127,127,.18))}
+.udde-forum #uddeim .udde-modern-list-meta{display:flex;align-items:center;gap:.5rem;white-space:nowrap;color:var(--udde-muted)}
+.udde-forum #uddeim .udde-modern-list-meta br{display:none}
+.udde-forum #uddeim .udde-modern-list-meta a{display:inline-grid;place-items:center;min-width:32px;min-height:32px}
+.udde-forum #uddeim .udde-modern-list-actions{position:relative}
+.udde-forum #uddeim .udde-modern-list-actions summary{min-height:36px;padding:.3rem .65rem;font-size:.875rem;font-weight:500;background:var(--udde-surface)}
+.udde-forum #uddeim .udde-modern-list-menu{position:absolute;z-index:20;inset-inline-end:0;top:calc(100% + .25rem);min-width:12rem;box-shadow:var(--bs-box-shadow,0 .5rem 1rem rgba(0,0,0,.15));font-weight:400}
+.udde-forum #uddeim #uddeim-overview>.udde-modern-compact-list>a:last-child{display:inline-flex;align-items:center;min-height:36px;margin-top:.75rem;padding:.3rem .75rem;border:1px solid var(--udde-line);border-radius:var(--bs-border-radius,.375rem);font-size:.875rem;text-decoration:none;color:inherit}
+.udde-forum #uddeim #uddeim-overview>.udde-modern-compact-list>a:last-child:hover{background:var(--udde-soft)}
+/* Online and offline as a dot, read and unread as an envelope: one style with the icons above. */
+.udde-forum #uddeim img[src*="icon_online"],.udde-forum #uddeim img[src*="icon_offline"]{width:.55rem;height:.55rem;object-position:-99px;border-radius:50%;margin:0;vertical-align:.05em;background:#198754}
+.udde-forum #uddeim img[src*="icon_offline"]{background:0 0;box-shadow:inset 0 0 0 1.5px #8a8f94}
+.udde-forum #uddeim img[src*="new_im.gif"]{width:1.15rem;height:1.15rem;content:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23808080' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18v12H3zM3 7l9 7 9-7'/%3E%3C/svg%3E")}
+.udde-forum #uddeim img[src*="nonew_im.gif"]{content:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23808080' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10l9-6 9 6v10H3zM3 10l9 6 9-6'/%3E%3C/svg%3E")}
+
+/* The other mailboxes are tables. */
+.udde-forum #uddeim #uddeim-overview:has(>table){overflow-x:auto}
+.udde-forum #uddeim #uddeim-overview table{border:0}
+.udde-forum #uddeim #uddeim-overview table th{background:0 0;font-size:.875rem;color:var(--udde-muted)}
+.udde-forum #uddeim #uddeim-overview table td{padding:.75rem .5rem;font-size:.95rem;font-weight:400;vertical-align:middle}
+
+/* ---- One message ---- */
+.udde-forum #uddeim .uddeim-messageheader{padding:.85rem 1rem;background:var(--udde-soft)}
+.udde-forum #uddeim .uddeim-messageheader .innermost tr:nth-child(n+2):not(:has(a,img,span,ul)){display:none}
+.udde-forum #uddeim .uddeim-messageheader .uddeim-messagefrom{font-size:.95rem;line-height:1.6}
+.udde-forum #uddeim .udde-modern-toolbar{flex-wrap:nowrap}
+.udde-forum #uddeim .udde-modern-toolbar .udde-modern-primary,.udde-forum #uddeim .udde-modern-toolbar summary{min-height:40px;padding:.35rem .75rem;font-size:.875rem;font-weight:500;white-space:nowrap}
+.udde-forum #uddeim .uddeim-messagebody{padding:1.25rem 1rem;font-size:1rem;line-height:1.6}
+.udde-forum #uddeim .uddeim-messageheader .uddeim-tn{width:48px!important;height:48px!important;margin-inline-end:.75rem;border:0;border-radius:50%;object-fit:cover;overflow:hidden}
+/* Kunena gives a small icon when the user has no avatar. */
+.udde-forum #uddeim .uddeim-messageheader .uddeim-tn:has(>svg){display:none!important}
+@container udde-modern (max-width:60rem){.udde-forum #uddeim .udde-modern-inbox-pane{display:none}}
+
+/* ---- Write and reply ---- */
+.udde-forum #uddeim #uddeim-writeform{padding:1rem}
+.udde-forum #uddeim #uddeim-writeform>br:first-child,.udde-forum #uddeim #uddeim-writeform form>br{display:none}
+.udde-forum #uddeim #uddeim-writeform form>table{margin-bottom:1rem}
+.udde-forum #uddeim #input_to_name,.udde-forum #uddeim #uddeim-writeform textarea.inputbox{border:1px solid var(--udde-line);border-radius:var(--bs-border-radius,.375rem);font:inherit}
+.udde-forum #uddeim #input_to_name{height:44px;line-height:1.5}
+.udde-forum #uddeim #uddeim-writeform textarea.inputbox{padding:.75rem;margin-top:.35rem;resize:vertical}
+.udde-forum #uddeim #uddeim-smileybox{border:0;padding:.35rem 0;margin-bottom:.75rem;overflow-x:auto}
+.udde-forum #uddeim #uddeim-writeform .uddeim-textcounter{border:0;padding:.35rem 0;font-size:.875rem;color:var(--udde-muted)}
+.udde-forum #uddeim #uddeim-writeform .uddeim-textcounter input{width:3.5em;padding:0;border:0;color:inherit;background:0 0!important;text-align:end}
+.udde-forum #uddeim .uddeim-sendbutton input.button{min-height:44px;margin:0!important;padding:.5rem 1.5rem;border-radius:var(--bs-border-radius,.375rem);font:inherit;font-weight:600;color:var(--bs-body-bg,Canvas);background:var(--bs-body-color,CanvasText)}
+.udde-forum #uddeim .uddeim-sendbutton input.button:hover{opacity:.85}
+
+/* ---- Below the page ---- */
+.udde-forum #uddeim #uddeim-bottomborder{margin-top:1rem;padding:.5rem 0 0;border-top:1px solid var(--udde-line);text-align:end}
+.udde-forum #uddeim #uddeim-bottomborder a{padding:.35rem .5rem;font-size:.875rem;color:var(--udde-muted)}
+
+@container udde-modern (max-width:46rem){
+.udde-forum #uddeim .udde-modern-list-item{align-items:start}
+.udde-forum #uddeim .udde-modern-list-item>input{margin-top:.8rem}
+.udde-forum #uddeim .udde-modern-list-content{grid-template-columns:minmax(0,1fr) auto}
+.udde-forum #uddeim .udde-modern-list-preview{grid-column:1/-1;grid-row:2}
+.udde-forum #uddeim .udde-modern-list-actions{grid-column:2;grid-row:1}
+.udde-forum #uddeim .udde-modern-list-meta{grid-column:1/-1;grid-row:3}
+.udde-forum #uddeim .udde-modern-list-actions summary{min-height:44px}
+}
+@container udde-modern (max-width:32rem){
+.udde-forum #uddeim .uddeim-messageheader .innermost :is(tbody,tr,td){display:block;width:100%}
+.udde-forum #uddeim .udde-modern-toolbar{justify-content:flex-start;margin-top:.6rem}
+.udde-forum #uddeim .udde-modern-toolbar .udde-modern-primary,.udde-forum #uddeim .udde-modern-toolbar summary{min-height:44px}
+.udde-forum #uddeim .udde-modern-actions-label{position:static;width:auto;height:auto;clip-path:none}
+.udde-forum #uddeim .udde-modern-actions-menu{inset-inline:0 auto}
+}
+@media(max-width:36rem){
+.udde-forum{padding:.75rem;margin-inline:0}
+.udde-forum #uddeim #uddeim-navbar2 ul{gap:.15rem}
+.udde-forum #uddeim #uddeim-navbar2 li>*{min-height:44px;padding:.4rem .55rem;font-size:.875rem}
+.udde-forum #uddeim #uddeim-navbar2 .menu-new{order:-1;flex:1 0 100%;margin:0 0 .35rem}
+.udde-forum #uddeim #uddeim-navbar2 .menu-new>*{display:flex;justify-content:center}
+}
+
+/* ---- Panel on forum pages (display mode "panel") ---- */
+.udde-forum-panel{margin-block:1rem;padding:.25rem 1rem;border:1px solid var(--bs-border-color,GrayText);border-radius:var(--bs-border-radius,.375rem);color:var(--bs-body-color,CanvasText);background:var(--bs-body-bg,Canvas)}
+.udde-forum-panel summary{min-height:44px;padding:.5rem 0;font-weight:600;cursor:pointer}
+.udde-forum-panel-count{margin-inline-start:.5rem;font-size:.85em;font-weight:400}
+.udde-forum-panel-grid{display:grid;grid-template-columns:minmax(7rem,1fr) minmax(0,3fr) minmax(0,3fr);gap:1rem;padding-bottom:.75rem}
+.udde-forum-panel nav{display:flex;flex-direction:column}
+#kunena .udde-forum-panel a[href]{display:inline-flex;align-items:center;min-height:36px;color:inherit;text-decoration:underline;overflow-wrap:anywhere}
+#kunena .udde-forum-panel a:focus-visible,#kunena .udde-forum-panel summary:focus-visible{outline:2px solid currentColor!important;outline-offset:2px}
+.udde-forum-panel ul{list-style:none;margin:0;padding:0}
+.udde-forum-panel li{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;padding:.4rem 0;border-bottom:1px solid var(--bs-border-color,GrayText)}
+.udde-forum-panel time{margin-inline-start:auto;font-size:.85em}
+.udde-forum-unread{font-weight:700}
+.udde-forum-panel aside{min-width:0;padding-inline-start:1rem;border-inline-start:1px solid var(--bs-border-color,GrayText)}
+.udde-forum-text{white-space:pre-wrap;overflow-wrap:anywhere}
+.udde-forum-avatar{display:inline-grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;object-fit:cover;background:var(--bs-secondary-bg,rgba(127,127,127,.18))}
+#kunena .udde-forum-panel img.udde-forum-avatar{height:36px;padding:0;border:0}
+@media(max-width:800px){
+.udde-forum-panel-grid{grid-template-columns:minmax(0,1fr)}
+.udde-forum-panel nav{flex-flow:row wrap;column-gap:1rem}
+#kunena .udde-forum-panel a[href]{min-height:44px}
+.udde-forum-panel aside{padding:0;border:0}
+}

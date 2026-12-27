@@ -38,7 +38,9 @@ $packageParts = @(
     @('plugins/plug_uddeim_kunena',            'uddeim_kunena.xml',              'plug_uddeim_kunena'),
     @('plugins/plug_uddeim_hooks',             'uddeim_hooks.xml',               'plug_uddeim_hooks'),
     @('plugins/plug_uddeim_user',              'uddeim.xml',                     'plug_uddeim_user'),
-    @('plugins/plug_uddeim_task',              'uddeim.xml',                     'plug_uddeim_task')
+    @('plugins/plug_uddeim_task',              'uddeim.xml',                     'plug_uddeim_task'),
+    @('integrations/kunena7',                  'uddeimmodern.xml',               'plg_system_uddeimmodern'),
+    @('integrations/kunena7-module',           'mod_uddeimmodern.xml',           'mod_uddeimmodern')
 )
 
 # Extensions that are only available as separate downloads
@@ -46,9 +48,7 @@ $separateParts = @(
     @('integrations/community-builder/cb2_plug_pms_uddeim',             'cb2_plug_pms_uddeim'),
     @('integrations/community-builder/cb2_plug_pms_uddeim_blocking',    'cb2_plug_pms_uddeim_blocking'),
     @('integrations/community-builder/cb2_plug_pms_uddeim_inbox',       'cb2_plug_pms_uddeim_inbox'),
-    @('integrations/community-builder/cb2_plug_pms_uddeim_profilelink', 'cb2_plug_pms_uddeim_profilelink'),
-    @('integrations/kunena7',                                           'plg_system_uddeimmodern'),
-    @('integrations/kunena7-module',                                    'mod_uddeimmodern')
+    @('integrations/community-builder/cb2_plug_pms_uddeim_profilelink', 'cb2_plug_pms_uddeim_profilelink')
 )
 $documentation = @('DEVELOPER', 'LICENSES', 'README')
 
