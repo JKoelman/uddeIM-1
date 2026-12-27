@@ -11,4 +11,4 @@
 @media(max-width:800px){.udde-kunena-grid nav{column-gap:1rem;row-gap:0}.udde-kunena-grid nav a,.udde-kunena-grid li>a{min-height:44px}}
 @media(max-width:800px) and (min-width:601px){.udde-kunena-grid nav{flex-direction:row;flex-wrap:wrap}}
 /* Kunena 8 gives links a color with too little contrast on its own background. */
-#kunena .udde-kunena-panel .udde-kunena-grid a{color:inherit;text-decoration:underline}
+#kunena .udde-kunena-panel .udde-kunena-grid a[href],#kunena .udde-kunena-panel .udde-kunena-grid a[href]:hover{color:inherit;text-decoration:underline}
