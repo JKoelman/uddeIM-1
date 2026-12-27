@@ -29,6 +29,6 @@ Guests, blocked users and users who are locked or banned in uddeIM do not see th
 
 ## Two Forum links after a menu repair
 
-"Trash menu" in the Kunena tools (7.1.3) makes the forum menu again with new IDs. The older "Forum" link in the main menu is not updated and points to a menu item that no longer exists. On another day a second "Forum" link is added next to it.
+"Restore Kunena Menu" in the Kunena tools (7.1.3) makes the forum menu again with new IDs. The older "Forum" link in the main menu is not updated and points to a menu item that no longer exists. On another day a second "Forum" link is added next to it.
 
 Fix it in **Menus > Main Menu**: move the "Forum" link with the old target to the trash and publish the new one. This plugin does not use fixed menu item IDs.
