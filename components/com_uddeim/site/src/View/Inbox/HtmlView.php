@@ -81,7 +81,7 @@ class HtmlView extends MessageListHtmlView
 
         // A system message shows its own sender. Only when that is the user, it links to the user.
         $isUser = !$row->systemflag || $row->systemmessage == $name;
-        $sender = (string) ($row->systemflag ? $row->systemmessage : $name);
+        $sender = $this->escapeName($row->systemflag ? $row->systemmessage : $name);
 
         return $row->fromid && $row->fromname && $isUser ? $this->linkUser($row->fromid, $sender) : $sender;
     }

@@ -34,7 +34,7 @@ class HtmlView extends MessageListHtmlView
     {
         $encrypted = $this->isEncrypted($row);
         $message   = '&messageid=' . $row->id;
-        $name      = (string) \uddeIMevaluateUsername($row->toname, $row->toid, $row->publicname);
+        $name      = $this->escapeName(\uddeIMevaluateUsername($row->toname, $row->toid, $row->publicname));
 
         $actions = [];
         if ($this->config->allowforwards) {

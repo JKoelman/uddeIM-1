@@ -53,7 +53,7 @@ class HtmlView extends MessageListHtmlView
         $config    = $this->config;
         $encrypted = $this->isEncrypted($row);
         $message   = '&messageid=' . $row->id;
-        $sender    = (string) ($row->systemflag
+        $sender    = $this->escapeName($row->systemflag
             ? $row->systemmessage
             : \uddeIMevaluateUsername($row->fromname, $row->fromid, $row->publicname));
 
