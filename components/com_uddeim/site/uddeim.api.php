@@ -146,6 +146,7 @@ class uddeIMAPI {
 					'emoji'     => $emoji ? \Joomla\CMS\Router\Route::_('index.php?option=com_uddeim&task=quickmessage.emoji&format=raw', false) : '',
 					'maxlength' => (int)$this->config->maxlength,
 					'title'     => _UDDEIM_QUICK_TITLE,
+					'note'      => _UDDEIM_QUICK_NOTE,
 					'message'   => _UDDEIM_MESSAGE,
 					'send'      => _UDDEIM_SUBMIT,
 					'full'      => _UDDEIM_QUICK_FULLFORM,
