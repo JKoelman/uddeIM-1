@@ -32,7 +32,7 @@ class HtmlView extends MessageListHtmlView
 
     /**
      * One conversation: id (of the other user, 0 for public users), unread, flagged, count (messages), url, date,
-     * user (name), picture (HTML, can be empty), userStyle (attribute), onlineStatus, readStatus and flagStatus (HTML),
+     * user (name, escaped), picture (HTML, can be empty), userStyle (attribute), onlineStatus, readStatus and flagStatus (HTML),
      * actions (delete: url, label, icon). An icon is a file name, $this->icon() gives its address.
      */
     protected function prepareItem(object $row, string $pageQuery, string $listQuery): object
@@ -51,7 +51,7 @@ class HtmlView extends MessageListHtmlView
             'count'        => (int) $row->cnt,
             'url'          => $this->link('postboxuser', $partner),
             'date'         => $this->formatDate($row->datum),
-            'user'         => (string) \uddeIMevaluateUsername($row->displayname, $row->id, null),
+            'user'         => $this->escapeName(\uddeIMevaluateUsername($row->displayname, $row->id, null)),
             'picture'      => $isUser && $config->showcblink ? (string) \uddeIMgetPicOnly($row->id, $config, true) : '',
             'userStyle'    => \uddeIMgetStyleForThumb($config),
             'onlineStatus' => $isUser && $config->showonline
