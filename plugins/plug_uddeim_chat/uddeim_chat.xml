@@ -12,10 +12,26 @@
 	<namespace path="src">Uddeim\Plugin\System\UddeimChat</namespace>
 	<files>
 		<folder plugin="uddeim_chat">services</folder>
+		<folder>sql</folder>
 		<folder>src</folder>
 		<folder>tmpl</folder>
 		<folder>language</folder>
 	</files>
+	<install>
+		<sql>
+			<file driver="mysql" charset="utf8">sql/install.mysql.utf8.sql</file>
+		</sql>
+	</install>
+	<uninstall>
+		<sql>
+			<file driver="mysql" charset="utf8">sql/uninstall.mysql.utf8.sql</file>
+		</sql>
+	</uninstall>
+	<update>
+		<schemas>
+			<schemapath type="mysql">sql/updates</schemapath>
+		</schemas>
+	</update>
 	<media destination="plg_system_uddeim_chat" folder="media">
 		<filename>joomla.asset.json</filename>
 		<folder>css</folder>

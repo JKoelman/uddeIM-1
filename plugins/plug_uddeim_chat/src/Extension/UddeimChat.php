@@ -20,6 +20,7 @@ use Joomla\Event\SubscriberInterface;
 use Uddeim\Component\Uddeim\Site\Service\Fault;
 use Uddeim\Plugin\System\UddeimChat\Helper\Choice;
 use Uddeim\Plugin\System\UddeimChat\Helper\Conversations;
+use Uddeim\Plugin\System\UddeimChat\Helper\Marks;
 
 /**
  * A chat window on every page of the site, with the private messages of uddeIM.
@@ -58,6 +59,8 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
             if ($input->getCmd('option') === 'com_uddeim') {
                 if ('settings' === $input->getCmd('task', $input->getCmd('view', ''))) {
                     $this->addSetting();
+                } else {
+                    $this->addMarks();
                 }
 
                 return;
@@ -99,6 +102,28 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
         } catch (\Throwable $e) {
             $this->log($e);
         }
+    }
+
+    /** An icon in the mailbox at each message that was written in the chat window. Users without the window see it too. */
+    private function addMarks(): void
+    {
+        $app      = $this->getApplication();
+        $document = $app->getDocument();
+        $ids      = $app->getIdentity()?->id ? (new Marks($this->getDatabase()))->find((string) $document->getBuffer('component')) : [];
+
+        if (!$ids) {
+            return;
+        }
+
+        $this->loadLanguage('plg_system_uddeim_chat', \dirname(__DIR__, 2));
+        $assets = $document->getWebAssetManager();
+        $assets->getRegistry()->addExtensionRegistryFile('plg_system_uddeim_chat');
+        $assets->useScript('plg_system_uddeim_chat.marks');
+        $document->addScriptOptions('plg_system_uddeim_chat.marks', [
+            'ids'   => $ids,
+            'open'  => $app->getInput()->getInt('messageid', 0),
+            'label' => Text::_('PLG_SYSTEM_UDDEIM_CHAT_MARK'),
+        ]);
     }
 
     /** The choice of the user, below the settings of uddeIM. The form comes back to the same page. */
@@ -158,12 +183,12 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
             $result  = match ($post->getCmd('action')) {
                 'list'  => $chat->getList($post->getInt('limit', 0)),
                 'show'  => $chat->show($partner, max(0, $post->getInt('start', 0)), $post->getBool('read', false)),
-                'send'  => $chat->send(
+                'send'  => $this->mark($chat->send(
                     $partner,
                     \uddeIMinputMessage($post, 'message'),
                     $post->getString('about', ''),
                     $post->getBool('again', false) ? $post->getInt('after', 0) : null
-                ),
+                )),
                 'find'  => ['people' => $chat->find($post->getString('term', ''))],
                 default => [],
             };
@@ -172,6 +197,20 @@ final class UddeimChat extends CMSPlugin implements SubscriberInterface
             $this->log($e);
             $event->updateEventResult(['error' => Text::_('PLG_SYSTEM_UDDEIM_CHAT_ERROR')]);
         }
+    }
+
+    /** The message is stored already, so a fault here must not look like a message that was not sent. */
+    private function mark(array $result): array
+    {
+        if (!empty($result['id'])) {
+            try {
+                (new Marks($this->getDatabase()))->add($result['id']);
+            } catch (\Throwable $e) {
+                $this->log($e);
+            }
+        }
+
+        return $result;
     }
 
     /** Null if this user cannot use the window, or if uddeIM is missing or does not let other extensions read messages. */

@@ -18,6 +18,18 @@
       "version": "auto"
     },
     {
+      "name": "plg_system_uddeim_chat.marks",
+      "type": "script",
+      "uri": "plg_system_uddeim_chat/marks.js",
+      "dependencies": [
+        "core"
+      ],
+      "attributes": {
+        "defer": true
+      },
+      "version": "auto"
+    },
+    {
       "name": "plg_system_uddeim_chat.chat",
       "type": "style",
       "uri": "plg_system_uddeim_chat/chat.css",
