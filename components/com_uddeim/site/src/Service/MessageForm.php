@@ -142,8 +142,8 @@ class MessageForm
 
     private function getDraftName(): string
     {
-        // The browser never keeps the text of a message with a password.
-        if ($this->isSystem || !$this->userId || $this->needsPasswordAgain()) {
+        // The browser never keeps the text of a message with a password, and no text at all when the setting is off.
+        if (!$this->config->keepdrafts || $this->isSystem || !$this->userId || $this->needsPasswordAgain()) {
             return '';
         }
         // After an error it stays the same draft, also when the recipient is different now.
@@ -167,10 +167,16 @@ class MessageForm
         return preg_match('~^(new|(to|reply|forward)-[0-9a-f]+)$~D', $name) ? $name : '';
     }
 
-    /** Name in the storage of the browser: more sites and users can share one browser. */
+    /** Start of the names of all drafts of this site: more sites can share the storage of a browser. */
+    public static function getDraftPrefix(): string
+    {
+        return 'uddeim.draft:' . Uri::root(true) . ':';
+    }
+
+    /** Name in the storage of the browser: more users can share one browser. */
     private static function getDraftStore(int $userId, string $name): string
     {
-        return 'uddeim.draft:' . Uri::root(true) . ':' . $userId . ':' . $name;
+        return self::getDraftPrefix() . $userId . ':' . $name;
     }
 
     /** Call this when the message is sent. The next page tells the browser to delete the draft. */

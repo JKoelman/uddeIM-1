@@ -29,6 +29,7 @@ trait NavigationTrait
             'settingsUrl' => $this->getSettingsUrl($page),
             'helpUrl'     => $this->getHelpUrl($page),
             'page'        => $page,
+            'keepDrafts'  => (bool) $config->keepdrafts,
         ]);
     }
 

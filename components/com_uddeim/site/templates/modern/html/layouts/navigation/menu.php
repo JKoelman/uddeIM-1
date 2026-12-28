@@ -14,6 +14,7 @@ use Uddeim\Component\Uddeim\Site\Service\MessageForm;
  * @var string   $settingsUrl Address of the settings, empty when the menu has this link or without settings
  * @var string   $helpUrl     Address of the help page, can be empty
  * @var string   $page        Name of the current page
+ * @var bool     $keepDrafts  The browser may keep the text of messages that are not sent yet
  */
 extract($displayData);
 
@@ -33,7 +34,9 @@ if (isset($buttons['menu-settings'])) {
 // Only the number of unread messages. "(2/14)" is unread/all, one number is the number of all messages.
 $unread = fn (object $item): int => preg_match('~^\((\d+)/~', $item->count, $match) ? (int) $match[1] : 0;
 ?>
-<?php if ($sentDraft) : ?>
+<?php if (!$keepDrafts) : ?>
+    <span hidden data-uim-cleardrafts="<?php echo $this->escape(MessageForm::getDraftPrefix()); ?>"></span>
+<?php elseif ($sentDraft) : ?>
     <span hidden data-uim-sentdraft="<?php echo $this->escape($sentDraft); ?>"></span>
 <?php endif; ?>
 <div class="uim-head">

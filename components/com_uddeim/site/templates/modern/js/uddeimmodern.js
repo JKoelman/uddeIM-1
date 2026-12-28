@@ -51,7 +51,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
 	const sentDraft = root.querySelector('[data-uim-sentdraft]');
 	const draft = root.querySelector('[data-uim-draft]');
+	const clearDrafts = root.querySelector('[data-uim-cleardrafts]');
 
+	if (clearDrafts) {
+		// The setting is off now.
+		findDrafts(clearDrafts.dataset.uimCleardrafts).forEach(removeDraft);
+	}
 	if (sentDraft) {
 		// Before the form starts: it can have the same draft.
 		removeDraft(sentDraft.dataset.uimSentdraft);
@@ -104,6 +109,14 @@ document.addEventListener('DOMContentLoaded', () => {
 		}
 	}
 
+	function findDrafts(site) {
+		try {
+			return Object.keys(localStorage).filter((name) => name.startsWith(site));
+		} catch (error) {
+			return [];
+		}
+	}
+
 	function removeDraft(name) {
 		try {
 			localStorage.removeItem(name);
@@ -117,14 +130,8 @@ document.addEventListener('DOMContentLoaded', () => {
 		const DAYS = 14;
 		const user = current.slice(0, current.lastIndexOf(':') + 1);
 		const site = user.slice(0, user.lastIndexOf(':', user.length - 2) + 1);
-		let names = [];
 
-		try {
-			names = Object.keys(localStorage).filter((name) => name.startsWith(site));
-		} catch (error) {
-			return;
-		}
-		names.forEach((name) => {
+		findDrafts(site).forEach((name) => {
 			if (!name.startsWith(user) || !(readDraft(name)?.time > Date.now() - DAYS * 86400000)) {
 				removeDraft(name);
 			}

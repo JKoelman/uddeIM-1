@@ -381,6 +381,13 @@
       "1"
     ]
   },
+  "keepdrafts": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
   "enablesort": {
     "kind": "choice",
     "values": [
