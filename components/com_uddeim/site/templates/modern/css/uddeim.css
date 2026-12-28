@@ -377,6 +377,9 @@
 #uddeim #uddeim-smileybox table,
 #uddeim #uddeim-smileybox td { width: auto; border: 0; background: none; }
 #uddeim #uddeim-smileybox td { padding: .2rem; }
+#uddeim .uim-draft { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .5rem; margin: .4rem 0 0; color: var(--uim-muted); font-size: .85rem; }
+#uddeim .uim-draft[hidden] { display: none; }
+#uddeim .uim-draft .uim-chip { font-size: inherit; text-decoration: underline; }
 #uddeim .uim-options { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.25rem; margin-top: .4rem; }
 #uddeim .uim-options label { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.5rem; margin: 0; }
 #uddeim .uim-label { display: inline-block; }

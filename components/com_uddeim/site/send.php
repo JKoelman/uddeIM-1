@@ -523,6 +523,8 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 	}
   
 
+	MessageForm::markDraftSent();
+
 	// An earlier search would hide the new message in the next list.
 	Factory::getApplication()->setUserState('com_uddeim.search', '');
 
@@ -696,6 +698,9 @@ function uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedelete
 		$deletetime=uddetime($config->timezone);
 		uddeIMdeleteMessageFromInbox($myself, $messageid, $deletetime);
 	}
+
+	if ($mailed)
+		MessageForm::markDraftSent();
 
 	$mosmsg = $mailed ? _UDDEIM_MESSAGE_REPLIEDTO : _UDDEIM_REPLY_NOTMAILED;
 

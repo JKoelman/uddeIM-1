@@ -77,6 +77,12 @@ class HtmlView extends MailboxHtmlView
                 $form = new MessageForm($config, $this->userId, $this->itemId);
                 $form->returnUrl = \uddeIMgetReturnUrl('com_uddeim');
                 $form->text = $quote;
+                // The browser never keeps the text of a message with a password.
+                if ($this->isEncrypted($row)) {
+                    $form->draft = '';
+                } elseif ($canForward) {
+                    $form->draft = 'forward-' . (int) $row->id;
+                }
                 if (!$canForward) {
                     $form->recipient = $row->fromid;
                     $form->messageId = $row->id;

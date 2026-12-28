@@ -49,6 +49,17 @@ document.addEventListener('DOMContentLoaded', () => {
 			: (document.execCommand('copy') ? Promise.resolve() : Promise.reject(new Error('copy')));
 	}
 
+	const sentDraft = root.querySelector('[data-uim-sentdraft]');
+	const draft = root.querySelector('[data-uim-draft]');
+
+	if (sentDraft) {
+		// Before the form starts: it can have the same draft.
+		removeDraft(sentDraft.dataset.uimSentdraft);
+	}
+	if (draft) {
+		startDraft(draft);
+	}
+
 	const form = document.getElementById('listsform');
 	const source = document.getElementById('uim-listdata');
 
@@ -72,6 +83,162 @@ document.addEventListener('DOMContentLoaded', () => {
 
 	if (names) {
 		startGuestUsers(JSON.parse(names.textContent));
+	}
+
+	/** False when the browser does not allow it, or when the storage is full. */
+	function storeDraft(name, value) {
+		try {
+			localStorage.setItem(name, JSON.stringify(value));
+
+			return true;
+		} catch (error) {
+			return false;
+		}
+	}
+
+	function readDraft(name) {
+		try {
+			return JSON.parse(localStorage.getItem(name));
+		} catch (error) {
+			return null;
+		}
+	}
+
+	function removeDraft(name) {
+		try {
+			localStorage.removeItem(name);
+		} catch (error) {
+			// Without storage there is no draft.
+		}
+	}
+
+	/** Remove old drafts, and on a shared computer the drafts of other users of this site. */
+	function cleanDrafts(current) {
+		const DAYS = 14;
+		const user = current.slice(0, current.lastIndexOf(':') + 1);
+		const site = user.slice(0, user.lastIndexOf(':', user.length - 2) + 1);
+		let names = [];
+
+		try {
+			names = Object.keys(localStorage).filter((name) => name.startsWith(site));
+		} catch (error) {
+			return;
+		}
+		names.forEach((name) => {
+			if (!name.startsWith(user) || !(readDraft(name)?.time > Date.now() - DAYS * 86400000)) {
+				removeDraft(name);
+			}
+		});
+	}
+
+	/** Keep the text of the message in the browser until it is sent. Attachments and passwords are not kept. */
+	function startDraft(marker) {
+		const writeForm = marker.form;
+		const text = writeForm.elements.pmessage;
+		const recipient = writeForm.elements.to_name;
+		const password = writeForm.elements.cryptpass;
+		const note = writeForm.querySelector('.uim-draft');
+		const [status, button] = note.children;
+		const name = marker.dataset.uimDraft;
+		const isNew = marker.value === 'new';
+
+		cleanDrafts(name);
+
+		const stored = readDraft(name);
+		const isOwn = 'uimOwn' in marker.dataset && text.value !== '';
+		// The form without a draft: empty, or with a quote.
+		const start = isOwn ? { text: stored?.start ?? '', to: '' } : { text: text.value, to: recipient.value };
+		let last = isOwn ? start : read();
+		let discarded = null;
+		let timer = 0;
+
+		// An answer always belongs to its message. A new message can have another text from a link.
+		if (stored && !isOwn && (!isNew && !marker.value.startsWith('to-') || start.text === '' || start.text === stored.start)) {
+			write(stored);
+			last = read();
+			show('restored', 'discard');
+		}
+
+		function read() {
+			return { text: text.value, to: isNew ? recipient.value : '' };
+		}
+
+		function write(value) {
+			text.value = value.text;
+			if (isNew) {
+				recipient.value = value.to;
+			}
+			// Updates the number of characters.
+			text.dispatchEvent(new Event('input', { bubbles: true }));
+		}
+
+		function show(state, action) {
+			const message = note.dataset['uim' + state[0].toUpperCase() + state.slice(1)];
+
+			note.hidden = false;
+			button.textContent = note.dataset['uim' + action[0].toUpperCase() + action.slice(1)];
+			if (status.textContent !== message) {
+				status.textContent = message;
+			}
+		}
+
+		function save() {
+			const now = read();
+
+			clearTimeout(timer);
+			if (password?.value) {
+				removeDraft(name);
+				note.hidden = true;
+				last = null;
+
+				return;
+			}
+			// Another tab can have a newer text: only save what was changed here.
+			if (last && now.text === last.text && now.to === last.to) {
+				return;
+			}
+			last = now;
+			discarded = null;
+			if (now.text === start.text || now.text.trim() === '') {
+				removeDraft(name);
+				note.hidden = true;
+			} else if (storeDraft(name, { ...now, start: start.text, time: Date.now() })) {
+				show('saved', 'discard');
+			} else {
+				note.hidden = true;
+			}
+		}
+
+		button.addEventListener('click', () => {
+			if (discarded) {
+				write(discarded);
+				save();
+			} else {
+				const old = read();
+
+				write(start);
+				save();
+				discarded = old;
+				show('discarded', 'undo');
+			}
+			text.focus();
+		});
+		writeForm.addEventListener('input', () => {
+			clearTimeout(timer);
+			timer = setTimeout(save, 400);
+		});
+		// The text can also change without an event, for example with a smiley.
+		writeForm.addEventListener('submit', save);
+		document.addEventListener('visibilitychange', () => {
+			if (document.visibilityState === 'hidden') {
+				save();
+			}
+		});
+		window.addEventListener('pagehide', save);
+
+		if (isOwn) {
+			save();
+		}
 	}
 
 	/** The form for guests: choose the recipient from the list of users. */

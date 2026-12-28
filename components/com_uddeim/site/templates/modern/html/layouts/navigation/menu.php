@@ -5,6 +5,8 @@
 
 defined('_JEXEC') or die;
 
+use Uddeim\Component\Uddeim\Site\Service\MessageForm;
+
 /**
  * @var array    $displayData
  * @var string   $title
@@ -18,6 +20,8 @@ extract($displayData);
 // Shows the tab of the current page on a phone, and has the small helpers of the settings and the contact lists.
 uddeIMaddScript(uddeIMgetPath('live_site') . '/components/com_uddeim/templates/modern/js/uddeimmodern.js');
 
+$sentDraft = MessageForm::takeSentDraft();
+
 $tabs    = array_filter($items, fn (object $item): bool => !in_array($item->class, ['menu-new', 'menu-settings']));
 $buttons = array_column($items, null, 'class');
 $compose = $buttons['menu-new'] ?? null;
@@ -29,6 +33,9 @@ if (isset($buttons['menu-settings'])) {
 // Only the number of unread messages. "(2/14)" is unread/all, one number is the number of all messages.
 $unread = fn (object $item): int => preg_match('~^\((\d+)/~', $item->count, $match) ? (int) $match[1] : 0;
 ?>
+<?php if ($sentDraft) : ?>
+    <span hidden data-uim-sentdraft="<?php echo $this->escape($sentDraft); ?>"></span>
+<?php endif; ?>
 <div class="uim-head">
     <h2 class="uim-title"><?php echo $title ?: _UDDEIM_MESSAGES; ?></h2>
     <?php foreach (['help' => [$helpUrl, _UDDEIM_HELP], 'settings' => [$settingsUrl, _UDDEIM_SETTINGS]] as $name => [$url, $label]) : ?>

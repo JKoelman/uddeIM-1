@@ -8,6 +8,7 @@ defined('_JEXEC') or die;
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Uri\Uri;
 
 /**
  * The form to write a message, an answer or a system message. The page to write a message and the page
@@ -50,6 +51,9 @@ class MessageForm
 
     /** @var string name that caused the error, when there are more recipients */
     public $rejectedRecipient = '';
+
+    /** @var string|null name of the draft in the browser, null to choose it from the recipient or the message, empty for no draft */
+    public $draft;
 
     /** @var string page to show after sending */
     public $returnUrl = '';
@@ -119,7 +123,78 @@ class MessageForm
             'passwordNote' => $this->needsPasswordAgain() ? $this->escape(Text::_('COM_UDDEIM_PASSWORDAGAIN')) : '',
             'captcha'    => $this->capture('uddeIMshowCAPTCHA', $config->usergid, $config, $this->error),
             'options'    => $this->getOptions(),
+        ] + $this->prepareDraft();
+    }
+
+    /** Values for the draft that the browser keeps, see layouts/compose/form.php. */
+    private function prepareDraft(): array
+    {
+        $name = $this->getDraftName();
+
+        return [
+            'draft'      => $name,
+            'draftStore' => $name ? $this->escape(self::getDraftStore($this->userId, $name)) : '',
+            // the text of the user goes before an older draft
+            'draftOwn'   => $this->error || $this->isRecalled
+                || \uddeIMinputMessage(Factory::getApplication()->getInput()->post, 'pmessage'),
         ];
+    }
+
+    private function getDraftName(): string
+    {
+        // The browser never keeps the text of a message with a password.
+        if ($this->isSystem || !$this->userId || $this->needsPasswordAgain()) {
+            return '';
+        }
+        // After an error it stays the same draft, also when the recipient is different now.
+        if ($this->error) {
+            return self::getPostedDraft();
+        }
+        if ($this->draft !== null) {
+            return $this->draft;
+        }
+        if ($this->isReply) {
+            return 'reply-' . (int) $this->messageId;
+        }
+
+        return $this->isRecalled || (string) $this->recipient === '' ? 'new' : 'to-' . substr(md5($this->recipient), 0, 12);
+    }
+
+    private static function getPostedDraft(): string
+    {
+        $name = Factory::getApplication()->getInput()->post->getString('draft', '');
+
+        return preg_match('~^(new|(to|reply|forward)-[0-9a-f]+)$~D', $name) ? $name : '';
+    }
+
+    /** Name in the storage of the browser: more sites and users can share one browser. */
+    private static function getDraftStore(int $userId, string $name): string
+    {
+        return 'uddeim.draft:' . Uri::root(true) . ':' . $userId . ':' . $name;
+    }
+
+    /** Call this when the message is sent. The next page tells the browser to delete the draft. */
+    public static function markDraftSent(): void
+    {
+        $name = self::getPostedDraft();
+
+        if ($name) {
+            $app = Factory::getApplication();
+            $app->setUserState('com_uddeim.sentdraft', self::getDraftStore((int) $app->getIdentity()->id, $name));
+        }
+    }
+
+    /** The draft of the message that was sent just now, only once. Can be empty. */
+    public static function takeSentDraft(): string
+    {
+        $app  = Factory::getApplication();
+        $name = (string) $app->getUserState('com_uddeim.sentdraft', '');
+
+        if ($name) {
+            $app->setUserState('com_uddeim.sentdraft', '');
+        }
+
+        return $name;
     }
 
     /** After an error the form must look the same as before: without the lists, or with a fixed recipient. */

@@ -7,6 +7,7 @@
 defined('_JEXEC') or die;
 
 use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Language\Text;
 
 extract($displayData);
 
@@ -32,6 +33,10 @@ $labels = [
         <?php endif; ?>
         <?php if ($returnUrl) : ?>
             <input type="hidden" name="return" value="<?php echo $returnUrl; ?>">
+        <?php endif; ?>
+        <?php // templates/modern/js/uddeimmodern.js keeps the text in the browser until the message is sent ?>
+        <?php if (!empty($draft)) : ?>
+            <input type="hidden" name="draft" value="<?php echo $draft; ?>" data-uim-draft="<?php echo $draftStore; ?>"<?php echo $draftOwn ? ' data-uim-own' : ''; ?>>
         <?php endif; ?>
         <?php if ($moderated) : ?>
             <p class="uim-note"><?php echo _UDDEIM_MCP_MODERATED; ?></p>
@@ -67,6 +72,14 @@ $labels = [
             </div>
         </div>
 
+        <?php if (!empty($draft)) : ?>
+            <p class="uim-draft" hidden
+                data-uim-saved="<?php echo $this->escape(Text::_('COM_UDDEIM_DRAFT_SAVED')); ?>"
+                data-uim-restored="<?php echo $this->escape(Text::_('COM_UDDEIM_DRAFT_RESTORED')); ?>"
+                data-uim-discarded="<?php echo $this->escape(Text::_('COM_UDDEIM_DRAFT_DISCARDED')); ?>"
+                data-uim-discard="<?php echo $this->escape(Text::_('COM_UDDEIM_DRAFT_DISCARD')); ?>"
+                data-uim-undo="<?php echo $this->escape(Text::_('COM_UDDEIM_DRAFT_UNDO')); ?>"><span role="status"></span> <button type="button" class="uim-chip"></button></p>
+        <?php endif; ?>
         <div class="uim-options">
             <?php foreach (array_intersect_key($labels, $options) as $name => [$label, $title]) : ?>
                 <label<?php echo $title ? ' title="' . $title . '"' : ''; ?>><input type="checkbox" value="1" name="<?php echo $name; ?>"<?php echo $options[$name] ? ' checked' : ''; ?>> <span class="uim-label"><?php echo $label; ?></span></label>

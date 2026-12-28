@@ -442,6 +442,8 @@ The template **modern** has a layout like a mail app: the list and the message a
 
 ![The template modern with the list of messages next to the open message](../docs/screenshots/modern-message.png)
 
+With `modern`, a message that is not sent yet stays in the browser of the user, also when the page is closed or the session has ended. The form shows it again the next time, with a button to discard it. Each answer has its own draft. A draft is removed when the message is sent, after 14 days, or when another user of the site opens the form in the same browser. The text is stored in the browser without encryption, so on a shared computer it can still be found there after logging out. Attachments are not kept, and neither are system messages and messages with a password.
+
 A uddeIM template can also have its own HTML, as `modern` does. Put the pages in `/components/com_uddeim/templates/<template>/html/<page>` and shared parts in `/components/com_uddeim/templates/<template>/html/layouts`. For everything that is not there, uddeIM uses the normal files.
 
 The modules follow the uddeIM template as well. With `modern` they have their own HTML, in `html/layouts/module`. To give the modules and the pages your own colour, add this to the CSS of your Joomla template: `:root { --uddeim-accent: #0b6e4f; }`.

@@ -39,6 +39,9 @@ use Joomla\CMS\HTML\HTMLHelper;
  * @var string     $passwordNote Warning that the password has to be entered again, can be empty
  * @var string     $captcha    HTML of the CAPTCHA
  * @var array      $options    Options below the text (name => checked)
+ * @var string     $draft      Name of the draft, sent with the form as "draft". Empty when the browser may not keep the text
+ * @var string     $draftStore Name of the draft in the storage of the browser
+ * @var bool       $draftOwn   The text comes from the user, so it goes before an older draft
  */
 extract($displayData);
 
