@@ -230,6 +230,21 @@ Tested with JEM 5.0.2 and 5.1.0 beta 9 on Joomla 5 and 6.
 
 A template can replace the buttons with the file `html/plg_content_uddeim_contentlink/event.php`.
 
+### How do I show a button to write to the organiser of an event in DPCalendar?
+
+Set **Button at events of DPCalendar** in the options of the plugin `plug_uddeim_contentlink`. The button appears on the page of each event, below the information about the event. You do not have to change DPCalendar. Choose who receives the message:
+
+- **To the creator of the event**: the user whom the event shows as author.
+- **To the hosts, otherwise to the creator**: a button for each host of the event.
+
+The event must show this person: see the settings for the author and the hosts in DPCalendar, for all events or for one event. An author with an alias gets no button. The lists of events have no buttons. Visitors who are not logged in only see the button if the public frontend is on and this person accepts messages from visitors.
+
+![An event in DPCalendar with the host and the button Send Mark Visser a message](../docs/screenshots/contentlink-dpcalendar.png)
+
+Tested with DPCalendar Free 11.1.0 on Joomla 5 and 6.
+
+A template can replace the buttons with the file `html/plg_content_uddeim_contentlink/event.php`.
+
 ## Settings per user
 
 ### What can users set themselves?

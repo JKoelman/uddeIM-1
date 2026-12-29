@@ -11,6 +11,7 @@ An add-on connects uddeIM to another extension. The other extension does not hav
 | [JoomGallery](#joomgallery) | At each image, to its owner | No |
 | [HikaShop](#hikashop) | At each product, to the shop | Yes |
 | [JEM](#jem) | Already in uddeIM itself | Yes |
+| [DPCalendar](../README/FAQ.md#how-do-i-show-a-button-to-write-to-the-organiser-of-an-event-in-dpcalendar) | Already in uddeIM itself | No |
 | [JComments](#jcomments) | No | Yes |
 
 The pictures show the development version on Joomla 6, with invented names and messages. Select a picture to see it in full size.

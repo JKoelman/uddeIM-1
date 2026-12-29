@@ -566,6 +566,8 @@ New - the plugin plug_uddeim_contentlink:
      by default.
 138.) Notice for the author when someone else publishes the article. Off
      by default.
+140.) Button at each event of DPCalendar to write to its creator or hosts.
+     Off by default. Tested with DPCalendar Free 11.1.0.
 
 
 Changes in 5.6.3:

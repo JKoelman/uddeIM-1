@@ -1,6 +1,6 @@
 <?php
 // uddeIM - GNU/GPLv3, see LICENSES folder.
-// The buttons at an event of JEM. A template can replace this file with html/plg_content_uddeim_contentlink/event.php
+// The buttons at an event of JEM or DPCalendar. A template can replace this file with html/plg_content_uddeim_contentlink/event.php
 
 defined('_JEXEC') or die;
 

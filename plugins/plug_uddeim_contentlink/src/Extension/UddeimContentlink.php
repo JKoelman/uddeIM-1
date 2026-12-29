@@ -9,6 +9,7 @@ use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Editor\Button\Button;
 use Joomla\CMS\Event\Content\AfterDisplayEvent;
 use Joomla\CMS\Event\Content\AfterTitleEvent;
+use Joomla\CMS\Event\Content\BeforeDisplayEvent;
 use Joomla\CMS\Event\Content\ContentPrepareEvent;
 use Joomla\CMS\Event\Editor\EditorButtonsSetupEvent;
 use Joomla\CMS\Event\Model\AfterChangeStateEvent;
@@ -34,7 +35,7 @@ use Uddeim\Plugin\Content\UddeimContentlink\Helper\ArticleNotice;
  * with an optional text for the link: {pmslink:id=123,Write to Jane}
  * A button in the editor inserts these codes.
  * The plugin can also show a button at each article to write to its author, a button at each contact of
- * Joomla to write to the linked user, and buttons at each event of JEM to write to its creator or contact persons.
+ * Joomla to write to the linked user, and buttons at each event of JEM or DPCalendar to write to its creator, contact persons or hosts.
  * It can also tell authors in uddeIM that their article is published.
  */
 final class UddeimContentlink extends CMSPlugin implements SubscriberInterface
@@ -56,6 +57,7 @@ final class UddeimContentlink extends CMSPlugin implements SubscriberInterface
         return [
             'onContentPrepare'         => 'replaceCodes',
             'onContentAfterTitle'      => 'afterTitle',
+            'onContentBeforeDisplay'   => 'addDpcalendarButtons',
             'onContentAfterDisplay'    => 'afterDisplay',
             'onEventEnd'               => 'addEventButtons',
             'onContentBeforeSave'      => 'rememberState',
@@ -290,11 +292,70 @@ final class UddeimContentlink extends CMSPlugin implements SubscriberInterface
     private function createEventButtons(object $item): string
     {
         $names = $this->params->get('eventbutton') === 'contact' ? $this->findEventContacts($item) : [];
+
+        return $this->renderEventButtons($item, $names, (bool) $item->params->get('event_show_author'));
+    }
+
+    /**
+     * The buttons at an event of DPCalendar, below the information about the event. DPCalendar has the same
+     * context for the events in its lists, which get no button.
+     */
+    public function addDpcalendarButtons(BeforeDisplayEvent $event): void
+    {
+        $recipient = $this->params->get('dpcalendarbutton', '');
+
+        if (!$recipient || $event->getContext() !== 'com_dpcalendar.event') {
+            return;
+        }
+
+        $item  = $event->getItem();
+        $input = $this->getApplication()->getInput();
+
+        if (
+            $input->getCmd('option') !== 'com_dpcalendar' || $input->getCmd('view') !== 'event' || $input->getBool('print')
+            || (int) $input->getString('id', '') !== (int) ($item->id ?? 0)
+        ) {
+            return;
+        }
+
+        try {
+            $names = $recipient === 'host' && $item->params->get('event_show_hosts', 1) ? $this->findHosts($item) : [];
+            $event->addResult($this->renderEventButtons($item, $names, (bool) $item->params->get('event_show_author', 1)));
+        } catch (\Throwable $e) {
+            // The visitor can still read the event, without the buttons.
+            if (class_exists(Fault::class)) {
+                Fault::log($e, 'plg_content_uddeim_contentlink');
+            }
+        }
+    }
+
+    /** @return string[] the names of the hosts of an event of DPCalendar, by user ID */
+    private function findHosts(object $item): array
+    {
+        $ids = array_filter(array_map('intval', explode(',', (string) ($item->host_ids ?? ''))));
+
+        if (!$ids) {
+            return [];
+        }
+
+        $db    = $this->getDatabase();
+        $query = $db->getQuery(true)
+            ->select($db->quoteName(['id', 'name']))
+            ->from($db->quoteName('#__users'))
+            ->whereIn($db->quoteName('id'), $ids)
+            ->order($db->quoteName(['name', 'id']));
+
+        return $db->setQuery($query)->loadAssocList('id', 'name');
+    }
+
+    /** @param string[] $names by user ID; the creator is used if this visitor cannot write to any of them */
+    private function renderEventButtons(object $item, array $names, bool $showsCreator): string
+    {
         $names = array_filter($names, $this->canWriteTo(...), ARRAY_FILTER_USE_KEY);
 
         // As with articles: only write to a creator whom the event itself shows.
         if (
-            !$names && $item->params->get('event_show_author') && ($item->author ?? '') !== ''
+            !$names && $showsCreator && ($item->author ?? '') !== ''
             && trim((string) ($item->created_by_alias ?? '')) === '' && $this->canWriteTo((int) $item->created_by)
         ) {
             $names = [(int) $item->created_by => $item->author];
