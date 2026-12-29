@@ -131,6 +131,10 @@ final class UddeimConfigForm
         if (!is_array($choices) || !in_array(0, $choices, true) || array_diff($choices, array_keys($names))) {
             throw new \DomainException('Unexpected integration choices');
         }
+        // Nothing to choose from: "disabled" would make the administrator look for a way to enable it.
+        if ($choices === [0] && !(int) $value) {
+            $names[0] = Text::_('COM_UDDEIM_ADM_NOTAVAILABLE');
+        }
         $xml = $form->getFieldXml('config_' . $key);
         if (!$xml || (string)$xml['type'] !== 'list' || count($xml->option)) throw new \DomainException('Expected empty integration list');
         $append = static function(string $value, string $label) use ($xml): void {
