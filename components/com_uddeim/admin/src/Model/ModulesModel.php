@@ -91,7 +91,7 @@ class ModulesModel extends BaseDatabaseModel
     }
 
     /**
-     * Every uddeIM plugin for Joomla.
+     * Every uddeIM plugin for Joomla, and after those the installed add-ons.
      *
      * @return object[] name, text, group, id (0 = not installed), enabled
      */
@@ -124,7 +124,53 @@ class ModulesModel extends BaseDatabaseModel
             unset($plugins['kunena/uddeim_kunena']);
         }
 
-        return array_values($plugins);
+        return [...array_values($plugins), ...$this->getAddOns()];
+    }
+
+    /**
+     * Installed plugins that are not in the package of uddeIM, for example the add-on for JEM. Their element starts with
+     * "uddeim_", and they describe themselves in their manifest.
+     *
+     * @return object[] name, text, group, id, enabled
+     */
+    private function getAddOns(): array
+    {
+        $db       = $this->getDatabase();
+        $language = Factory::getApplication()->getLanguage();
+        $query    = $db->getQuery(true)
+            ->select($db->quoteName(['extension_id', 'name', 'element', 'folder', 'enabled', 'manifest_cache']))
+            ->from($db->quoteName('#__extensions'))
+            ->where([$db->quoteName('type') . ' = ' . $db->quote('plugin'), $db->quoteName('state') . ' = 0'])
+            ->where('LEFT(' . $db->quoteName('element') . ', 7) = ' . $db->quote('uddeim_'))
+            ->order($db->quoteName(['name', 'extension_id']));
+        $addOns   = [];
+
+        foreach ($db->setQuery($query)->loadObjectList() as $row) {
+            if (isset(self::PLUGINS[$row->folder . '/' . $row->element])) {
+                continue;
+            }
+
+            $file = 'plg_' . $row->folder . '_' . $row->element . '.sys';
+            $language->load($file, JPATH_ADMINISTRATOR) || $language->load($file, JPATH_PLUGINS . '/' . $row->folder . '/' . $row->element);
+
+            $addOns[] = (object) [
+                'name'    => Text::_($row->name),
+                'text'    => $this->getDescription((string) $row->manifest_cache),
+                'group'   => $row->folder,
+                'id'      => (int) $row->extension_id,
+                'enabled' => (bool) $row->enabled,
+            ];
+        }
+
+        return $addOns;
+    }
+
+    /** The description in a manifest as plain text. */
+    private function getDescription(string $manifest): string
+    {
+        $key = trim((string) (json_decode($manifest)->description ?? ''));
+
+        return $key === '' ? '' : trim(html_entity_decode(strip_tags(Text::_($key)), ENT_QUOTES, 'UTF-8'));
     }
 
     /**
