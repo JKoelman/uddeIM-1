@@ -49,6 +49,10 @@ The message can be written in a window, without leaving the event:
 
 <a href="contentlink-jem-quick.png"><img src="contentlink-jem-quick.png" alt="The short form for a message to the contact person, in a window above the event" width="700"></a>
 
+There is such a button for events of the calendar DPCalendar too, for the creator or the hosts:
+
+<a href="contentlink-dpcalendar.png"><img src="contentlink-dpcalendar.png" alt="An event in DPCalendar with the host and the button Send Mark Visser a message" width="700"></a>
+
 ---
 
 ## For administrators
