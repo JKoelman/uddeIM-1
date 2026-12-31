@@ -609,9 +609,8 @@ New - module "uddeIM My Community":
      conversations, new replies in topics of Kunena that they follow,
      and connection requests and connections of Community Builder with
      a button to write a message. Kunena and Community Builder are
-     optional. Two views: full, for a side column or a page of its
-     own, and one row with only the numbers. Not published after the
-     installation.
+     optional. Meant for a page of its own, such as "My overview".
+     Not published after the installation.
 
 
 Changes in 5.6.3:

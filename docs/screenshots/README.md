@@ -105,15 +105,9 @@ The modules, here the mailbox, the notifier, the simple notifier and the statist
 
 ### The module My Community
 
-One block for users who are logged in, on Joomla 6 with Kunena 8.0.0-RC1 and Community Builder: their newest conversations, new replies in topics that they follow, and their connections. The button next to a connection opens a short form for a message. Without Kunena or Community Builder, that part is left out.
+A page of its own for users who are logged in, on Joomla 6 with Kunena 8.0.0-RC1 and Community Builder: their newest conversations, new replies in topics that they follow, and their connections. The button next to a connection opens a short form for a message. On a phone, the parts are below each other. Without Kunena or Community Builder, that part is left out.
 
-The view "Full" shows the parts below each other in a side column, and next to each other on a wide place, such as a page of its own. The view "Summary" is one row with only the numbers, for example above the content:
-
-<a href="module-community-views.png"><img src="module-community-views.png" alt="The two views of the module: the parts next to each other on a page of its own, the summary above the articles of a home page, and the summary on a phone" width="700"></a>
-
-In a side column, and with the short form open:
-
-<a href="module-community.png"><img src="module-community.png" alt="The module My Community, first with the messages, the new replies in the forum and the connections, and then with the short form for a message to a connection" width="700"></a>
+<a href="module-community.png"><img src="module-community.png" alt="A page My overview with the module My Community: the messages, the new replies in the forum and the connections next to each other, and the same page on a phone" width="700"></a>
 
 ### Other templates
 

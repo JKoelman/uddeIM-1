@@ -107,10 +107,10 @@ new replies in topics of Kunena that they are subscribed to, and
 their connection requests and connections of Community Builder. A
 part is left out when its extension is not on the site. Each part
 can also be switched off.
-The view "Full" suits a side column, and shows the parts next to
-each other on a wide place, such as a page of its own. The view
-"Summary" is one row with only the numbers, for example above the
-content, also on phones.
+The module is meant for a page of its own, such as "My overview".
+The parts are next to each other there, and below each other on
+phones. For such a page, make an article with {loadmoduleid 123},
+with the ID of the module, and a menu item for the article.
 The conversations need "Other extensions may read messages" in the
 settings of uddeIM. The forum part needs the setting of Kunena that
 shows new posts.

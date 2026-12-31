@@ -42,8 +42,6 @@ final class Dispatcher extends AbstractModuleDispatcher
         $data     = parent::getLayoutData();
         $params   = $data['params'];
         $userId   = (int) $user->id;
-        // The summary only has the numbers. A template can have its own version of this layout.
-        $isShort  = str_ends_with((string) $params->get('layout'), ':summary');
         $db       = Factory::getContainer()->get(DatabaseInterface::class);
         $pictures = new Pictures($api->getConfiguration(), (bool) $params->get('pictures', 1));
 
@@ -53,13 +51,13 @@ final class Dispatcher extends AbstractModuleDispatcher
 
         // One extension with a fault must not take the other parts away.
         $data['messages'] = !$params->get('messages', 1) ? null : $this->guard(
-            static fn () => $messages->get($isShort ? 0 : (int) $params->get('messages_limit', 3), (bool) $params->get('messages_text', 1))
+            static fn () => $messages->get((int) $params->get('messages_limit', 3), (bool) $params->get('messages_text', 1))
         );
         $data['forum'] = !$params->get('forum', 1) ? null : $this->guard(
-            static fn () => $forum->getNewReplies($isShort ? 1 : (int) $params->get('forum_limit', 3))
+            static fn () => $forum->getNewReplies((int) $params->get('forum_limit', 3))
         );
         $data['connections'] = !$params->get('connections', 1) ? null : $this->guard(
-            static fn () => $connections->get($isShort ? 0 : (int) $params->get('connections_limit', 5))
+            static fn () => $connections->get((int) $params->get('connections_limit', 5))
         );
 
         if (!$data['messages'] && !$data['forum'] && !$data['connections']) {
