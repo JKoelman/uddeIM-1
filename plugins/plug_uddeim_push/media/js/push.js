@@ -11,6 +11,7 @@
 
   const { text } = options;
   const day = 86400000;
+  const patience = 20000;
   const storageKey = `uddeim.push.${options.worker}`;
   const isSupported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
   // Only Safari on iPhone and iPad has this property. There, notifications work after the site is on the Home Screen.
@@ -145,7 +146,11 @@
       await old.unsubscribe();
     }
 
-    const subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: decode(options.key) });
+    // Behind some firewalls, the browser keeps waiting for its push service.
+    const subscription = await Promise.race([
+      registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: decode(options.key) }),
+      new Promise((resolve, reject) => setTimeout(() => reject(new Error('The push service does not answer')), patience)),
+    ]);
 
     if (!await tell('on', subscription)) {
       await subscription.unsubscribe();
