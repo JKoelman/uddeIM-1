@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="plugin" group="system" method="upgrade">
+	<name>uddeIM Push</name>
+	<creationDate>2026-12-31</creationDate>
+	<author>Stephan Slabihoud</author>
+	<copyright>Stephan Slabihoud. This is free software and you may redistribute it under the GPL. uddeIM comes with absolutely no warranty. For details, see the license at http://www.gnu.org/licenses/gpl.txt.</copyright>
+	<license>GNU/GPL version 3</license>
+	<authorEmail>ssl@gmx.de</authorEmail>
+	<authorUrl>http://www.slabihoud.de/software/</authorUrl>
+	<version>6.0.0-dev1</version>
+	<description>PLG_SYSTEM_UDDEIM_PUSH_DESC</description>
+	<namespace path="src">Uddeim\Plugin\System\UddeimPush</namespace>
+	<files>
+		<folder plugin="uddeim_push">services</folder>
+		<folder>sql</folder>
+		<folder>src</folder>
+		<folder>tmpl</folder>
+		<folder>language</folder>
+	</files>
+	<install>
+		<sql>
+			<file driver="mysql" charset="utf8">sql/install.mysql.utf8.sql</file>
+		</sql>
+	</install>
+	<uninstall>
+		<sql>
+			<file driver="mysql" charset="utf8">sql/uninstall.mysql.utf8.sql</file>
+		</sql>
+	</uninstall>
+	<media destination="plg_system_uddeim_push" folder="media">
+		<filename>joomla.asset.json</filename>
+		<folder>css</folder>
+		<folder>images</folder>
+		<folder>js</folder>
+	</media>
+	<config>
+		<fields name="params">
+			<fieldset name="basic">
+				<field name="notices" type="radio" default="1" layout="joomla.form.field.radio.switcher" filter="integer" label="PLG_SYSTEM_UDDEIM_PUSH_NOTICES_LABEL" description="PLG_SYSTEM_UDDEIM_PUSH_NOTICES_DESC">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field name="button" type="radio" default="1" layout="joomla.form.field.radio.switcher" filter="integer" label="PLG_SYSTEM_UDDEIM_PUSH_BUTTON_LABEL" description="PLG_SYSTEM_UDDEIM_PUSH_BUTTON_DESC">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field name="homescreen" type="radio" default="1" layout="joomla.form.field.radio.switcher" filter="integer" label="PLG_SYSTEM_UDDEIM_PUSH_HOMESCREEN_LABEL" description="PLG_SYSTEM_UDDEIM_PUSH_HOMESCREEN_DESC">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+			</fieldset>
+		</fields>
+	</config>
+</extension>

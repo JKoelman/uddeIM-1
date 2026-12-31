@@ -60,6 +60,7 @@ $addonParts = @(
     , @('integrations/jcomments', 'uddeim_jcomments.xml', 'plug_uddeim_jcomments')
     , @('integrations/ats', 'uddeim_ats.xml', 'plug_uddeim_ats')
     , @('plugins/plug_uddeim_chat', 'uddeim_chat.xml', 'plug_uddeim_chat')
+    , @('plugins/plug_uddeim_push', 'uddeim_push.xml', 'plug_uddeim_push')
 )
 $documentation = @('DEVELOPER', 'LICENSES', 'README')
 

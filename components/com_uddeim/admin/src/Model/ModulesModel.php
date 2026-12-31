@@ -47,6 +47,7 @@ class ModulesModel extends BaseDatabaseModel
         'system/uddeim_jcomments'   => ['uddeIM JComments', 'com_jcomments'],
         'ats/uddeim_ats'            => ['uddeIM Akeeba Ticket System', 'com_ats'],
         'system/uddeim_chat'        => ['uddeIM Chat', ''],
+        'system/uddeim_push'        => ['uddeIM Push', ''],
     ];
 
     /** Community Builder plugins that belong to uddeIM. Community Builder keeps them in its own table. */

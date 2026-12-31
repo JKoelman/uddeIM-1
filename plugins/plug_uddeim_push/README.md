@@ -1,0 +1,21 @@
+# uddeIM Push (trial version)
+
+A notification of the browser when there is a new message in uddeIM, on a phone or computer, also while the site is closed. It says "You have a new message", without the name of the sender and without the text.
+
+## Installation
+
+1. Install or update uddeIM. The plugin needs uddeIM 6.0 or later, and a site with https.
+2. Install the plugin and enable "uddeIM Push". Leave the field "Access" on Public, otherwise there is no notification about messages of users or visitors who do not have that access.
+3. Users turn on the notifications themselves, with the button at the module uddeIM Notifier or below their settings in uddeIM. The browser asks for permission. This is needed once for each browser.
+
+## Good to know
+
+- A click opens the message if exactly one is unread, otherwise the inbox. Users who are not logged in log in first.
+- While the user has a page of the site in use, there is no notification, except in Safari. Until the user looks at it, a later message changes the notification without a new sound.
+- With **Also for notices** on No, there are no notifications for notices of extensions and for general messages.
+- A message that waits for approval gives a notification after the approval.
+- On an iPhone or iPad (iOS 16.4 or later), notifications only work after the user adds the site to the Home Screen and opens it there. With **iPhone and iPad: site as an app**, the plugin adds what is needed for this, if your template has no web app manifest.
+- The signal goes through the service of the maker of the browser: Google, Mozilla, Microsoft or Apple. It is empty, so they do not get the name of a user or the text of a message. They can see that your site sends a signal to a browser, and when. The site needs no account there. The server must be able to reach them over https.
+- The plugin sends the signals after the page is finished. On servers without PHP-FPM or LiteSpeed, the sender can wait a moment. For a message to very many users there is a limit of about 20 seconds, so the last ones can be without a notification.
+- The addresses of the browsers are in the table `#__uddeim_push`, at most 10 for each user. An address is removed when the user turns off the notifications, when the push service says that it is no longer in use, and when the user is deleted or the data is removed with a privacy request. The key of the site is in `#__uddeim_push_key`. Uninstalling removes both tables. After that, users have to turn on the notifications again.
+- If something goes wrong while sending, the reason is in `uddeim.errors.php` in the log folder of Joomla.

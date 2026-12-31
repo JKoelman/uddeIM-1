@@ -3,7 +3,7 @@
 Screenshots: [uddeIM](screenshots/README.md) · [Community Builder](screenshots/community-builder.md) · [Kunena](screenshots/kunena.md) · **Add-ons**  
 [Back to the main page](../README.md)
 
-An add-on connects uddeIM to another extension. The other extension does not have to change. There is also a [chat window](#chat-window), which works without another extension.
+An add-on connects uddeIM to another extension. The other extension does not have to change. There are also a [chat window](#chat-window) and [push notifications](#push-notifications), which work without another extension.
 
 | Add-on for | Button to write a message | Notices in the inbox |
 | --- | --- | --- |
@@ -22,7 +22,7 @@ The pictures show the development version on Joomla 6, with invented names and m
 2. Install the file of the add-on with the Joomla extension installer. It is in the unzip-first download, not in `pkg_uddeim_<version>.zip`.
 3. Enable the plugin of the add-on.
 
-The page **Modules and plugins** of uddeIM shows which add-ons are installed and enabled. When you use one of the extensions above, it also shows the add-on that you do not have yet. The chat window is always in the list.
+The page **Modules and plugins** of uddeIM shows which add-ons are installed and enabled. When you use one of the extensions above, it also shows the add-on that you do not have yet. The chat window and the push notifications are always in the list.
 
 Update an add-on separately when you update uddeIM.
 
@@ -173,3 +173,21 @@ New messages do not arrive at once: the browser asks the site for them. The admi
 <a href="screenshots/chat.png"><img src="screenshots/chat.png" alt="A topic in the forum with the chat window open, with a conversation between Laura and Tom" width="700"></a>
 
 File: `plug_uddeim_chat_j50.zip` · Plugin: "uddeIM Chat" · [More about the chat window](../plugins/plug_uddeim_chat/README.md)
+
+---
+
+## Push notifications
+
+A notification on the phone or computer when there is a new message, also while the site is closed. This is a trial version.
+
+**What it adds:**
+
+- Users turn on the notifications with a button at the module uddeIM Notifier or below their settings in uddeIM, for each browser. There they can also send a test.
+- The notification only says that there is a new message, not who wrote it or what is in it. A click opens the message.
+- It works for every message in uddeIM, with or without the chat window.
+
+**Before you use it:** the site needs https. On an iPhone or iPad, users first add the site to the Home Screen.
+
+<a href="screenshots/push.png"><img src="screenshots/push.png" alt="The settings of a user in uddeIM with the part Notifications on this device" width="700"></a>
+
+File: `plug_uddeim_push_j50.zip` · Plugin: "uddeIM Push" · [More about the notifications](../plugins/plug_uddeim_push/README.md)

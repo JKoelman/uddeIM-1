@@ -1,0 +1,34 @@
+/* uddeIM - GNU/GPLv3, see LICENSES folder. */
+.uddeim-push-offer {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  margin-top: .5rem;
+}
+
+.uddeim-push-offer[hidden] {
+  display: none;
+}
+
+.uddeim-push-offer button {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 1.75rem;
+  padding: .15rem .4rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.uddeim-push-offer-on {
+  text-decoration: underline;
+}
+
+.uddeim-push-offer svg {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+}
