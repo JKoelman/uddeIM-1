@@ -19,6 +19,7 @@
 	<config>
 		<fields name="params">
 			<fieldset name="basic">
+				<field name="layout" type="modulelayout" default="_:default" label="MOD_UDDEIM_COMMUNITY_LAYOUT_LABEL" description="MOD_UDDEIM_COMMUNITY_LAYOUT_DESC" class="form-select" validate="moduleLayout" />
 				<field name="profile" type="radio" layout="joomla.form.field.radio.switcher" default="1" filter="integer" label="MOD_UDDEIM_COMMUNITY_PROFILE_LABEL" description="MOD_UDDEIM_COMMUNITY_PROFILE_DESC">
 					<option value="0">JNO</option>
 					<option value="1">JYES</option>
@@ -31,8 +32,8 @@
 					<option value="0">JNO</option>
 					<option value="1">JYES</option>
 				</field>
-				<field name="messages_limit" type="number" default="3" min="0" max="20" filter="integer" showon="messages:1" label="MOD_UDDEIM_COMMUNITY_MESSAGES_LIMIT_LABEL" description="MOD_UDDEIM_COMMUNITY_MESSAGES_LIMIT_DESC" />
-				<field name="messages_text" type="radio" layout="joomla.form.field.radio.switcher" default="1" filter="integer" showon="messages:1" label="MOD_UDDEIM_COMMUNITY_MESSAGES_TEXT_LABEL">
+				<field name="messages_limit" type="number" default="3" min="0" max="20" filter="integer" showon="messages:1[AND]layout!:_:summary" label="MOD_UDDEIM_COMMUNITY_MESSAGES_LIMIT_LABEL" description="MOD_UDDEIM_COMMUNITY_MESSAGES_LIMIT_DESC" />
+				<field name="messages_text" type="radio" layout="joomla.form.field.radio.switcher" default="1" filter="integer" showon="messages:1[AND]layout!:_:summary" label="MOD_UDDEIM_COMMUNITY_MESSAGES_TEXT_LABEL">
 					<option value="0">JNO</option>
 					<option value="1">JYES</option>
 				</field>
@@ -40,15 +41,14 @@
 					<option value="0">JNO</option>
 					<option value="1">JYES</option>
 				</field>
-				<field name="forum_limit" type="number" default="3" min="1" max="20" filter="integer" showon="forum:1" label="MOD_UDDEIM_COMMUNITY_FORUM_LIMIT_LABEL" />
+				<field name="forum_limit" type="number" default="3" min="1" max="20" filter="integer" showon="forum:1[AND]layout!:_:summary" label="MOD_UDDEIM_COMMUNITY_FORUM_LIMIT_LABEL" />
 				<field name="connections" type="radio" layout="joomla.form.field.radio.switcher" default="1" filter="integer" label="MOD_UDDEIM_COMMUNITY_SHOW_CONNECTIONS_LABEL" description="MOD_UDDEIM_COMMUNITY_SHOW_CONNECTIONS_DESC">
 					<option value="0">JNO</option>
 					<option value="1">JYES</option>
 				</field>
-				<field name="connections_limit" type="number" default="5" min="0" max="20" filter="integer" showon="connections:1" label="MOD_UDDEIM_COMMUNITY_CONNECTIONS_LIMIT_LABEL" description="MOD_UDDEIM_COMMUNITY_CONNECTIONS_LIMIT_DESC" />
+				<field name="connections_limit" type="number" default="5" min="0" max="20" filter="integer" showon="connections:1[AND]layout!:_:summary" label="MOD_UDDEIM_COMMUNITY_CONNECTIONS_LIMIT_LABEL" description="MOD_UDDEIM_COMMUNITY_CONNECTIONS_LIMIT_DESC" />
 			</fieldset>
 			<fieldset name="advanced">
-				<field name="layout" type="modulelayout" label="JFIELD_ALT_LAYOUT_LABEL" class="form-select" validate="moduleLayout" />
 				<field name="moduleclass_sfx" type="textarea" label="COM_MODULES_FIELD_MODULECLASS_SFX_LABEL" rows="3" validate="CssIdentifier" />
 				<field name="cache" type="hidden" default="0" />
 			</fieldset>

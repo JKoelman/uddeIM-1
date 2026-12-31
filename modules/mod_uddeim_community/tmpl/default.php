@@ -26,7 +26,7 @@ $avatar = static fn (string $name, string $picture): string => '<span class="udd
 $level   = (int) substr((string) $params->get('header_tag', 'h3'), 1) ?: 3;
 $heading = 'h' . min(6, $module->showtitle ? $level + 1 : $level);
 ?>
-<div class="uddeim-community">
+<div class="uddeim-community"><div class="uddeim-community-body">
     <?php if ($me) : ?>
         <p class="uddeim-community-me">
             <?php echo $avatar($me->name, $me->picture); ?>
@@ -85,7 +85,7 @@ $heading = 'h' . min(6, $module->showtitle ? $level + 1 : $level);
                     <?php endforeach; ?>
                 </ul>
                 <?php if ($forum->total > count($forum->items)) : ?>
-                    <p class="uddeim-community-quiet"><?php echo Text::plural('MOD_UDDEIM_COMMUNITY_N_MORE_TOPICS', $forum->total - count($forum->items)); ?></p>
+                    <p class="uddeim-community-quiet"><a href="<?php echo $escape($forum->url); ?>"><?php echo Text::plural('MOD_UDDEIM_COMMUNITY_N_MORE_TOPICS', $forum->total - count($forum->items)); ?></a></p>
                 <?php endif; ?>
             <?php else : ?>
                 <p class="uddeim-community-quiet"><?php echo Text::_('MOD_UDDEIM_COMMUNITY_NO_REPLIES'); ?></p>
@@ -123,4 +123,4 @@ $heading = 'h' . min(6, $module->showtitle ? $level + 1 : $level);
             <?php endif; ?>
         </div>
     <?php endif; ?>
-</div>
+</div></div>

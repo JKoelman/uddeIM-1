@@ -108,6 +108,8 @@ final class Connections
 
             if ($this->isReady) {
                 include_once self::FOUNDATION;
+                // Its addresses need the database object, which is not loaded yet on a page without other parts of it.
+                \cbimport('cb.database');
             }
         }
 

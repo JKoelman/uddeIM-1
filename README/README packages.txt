@@ -107,6 +107,10 @@ new replies in topics of Kunena that they are subscribed to, and
 their connection requests and connections of Community Builder. A
 part is left out when its extension is not on the site. Each part
 can also be switched off.
+The view "Full" suits a side column, and shows the parts next to
+each other on a wide place, such as a page of its own. The view
+"Summary" is one row with only the numbers, for example above the
+content, also on phones.
 The conversations need "Other extensions may read messages" in the
 settings of uddeIM. The forum part needs the setting of Kunena that
 shows new posts.

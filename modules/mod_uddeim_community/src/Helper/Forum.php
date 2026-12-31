@@ -10,6 +10,7 @@ use Joomla\Database\DatabaseInterface;
 use Kunena\Forum\Libraries\Factory\KunenaFactory;
 use Kunena\Forum\Libraries\Forum\KunenaForum;
 use Kunena\Forum\Libraries\Forum\Topic\KunenaTopicHelper;
+use Kunena\Forum\Libraries\Route\KunenaRoute;
 use Kunena\Forum\Libraries\User\KunenaUserHelper;
 
 /** The Kunena forum, for one user. Kunena 6 or later decides which categories this user may read. */
@@ -24,7 +25,7 @@ final class Forum
     /**
      * Topics to which the user is subscribed, with replies of others that the user did not read yet.
      *
-     * @return ?object total and items: title, count (new replies), name (of the last one who replied), date (Unix time), url.
+     * @return ?object total, url (page with all topics that the user is subscribed to) and items: title, count (new replies), name (of the last one who replied), date (Unix time), url.
      *                 null without a forum, or when the forum does not keep track of what users have read.
      */
     public function getNewReplies(int $limit): ?object
@@ -56,7 +57,11 @@ final class Forum
             }
         }
 
-        return (object) ['total' => (int) $total, 'items' => $items];
+        return (object) [
+            'total' => (int) $total,
+            'url'   => (string) KunenaRoute::_('index.php?option=com_kunena&view=topics&layout=user&mode=subscriptions', false),
+            'items' => $items,
+        ];
     }
 
     public function getProfileUrl(): string
