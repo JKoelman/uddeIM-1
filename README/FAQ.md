@@ -676,7 +676,7 @@ Open Components > uddeIM > Maintenance and check the database. If needed, make a
 
 ### uddeIM makes my site slow
 
-These functions need extra database queries: **Display > Show counters**, sorting and filtering, the online status, pictures in lists, and the mailbox and statistics modules. Turn off what you do not need, and let only administrators start the clean-up.
+These functions need extra database queries: **Display > Show counters**, sorting and filtering, the online status, pictures in lists, and the mailbox, statistics and My Community modules. Turn off what you do not need, and let only administrators start the clean-up.
 
 ### My question is not here
 

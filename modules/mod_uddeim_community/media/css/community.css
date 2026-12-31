@@ -1,0 +1,115 @@
+/*
+ * uddeIM: the module "My community"
+ * License: GNU/GPLv3, see LICENSES folder.
+ *
+ * Colours: the module follows the Joomla template. Set your own colour, for the modules and the pages of uddeIM, in
+ * the CSS of the Joomla template:
+ *     :root { --uddeim-accent: #0b6e4f; }
+ */
+
+.uddeim-community {
+	--udc-accent: var(--uddeim-accent, var(--cassiopeia-color-primary, var(--bs-primary, #1f5fbf)));
+	--udc-ink: var(--bs-body-color, #1c2127);
+	--udc-paper: var(--bs-body-bg, #fff);
+	--udc-link: var(--udc-accent);
+	--udc-muted: color-mix(in srgb, var(--udc-ink) 72%, var(--udc-paper));
+	--udc-soft: color-mix(in srgb, var(--udc-ink) 6%, var(--udc-paper));
+	--udc-line: color-mix(in srgb, var(--udc-ink) 15%, var(--udc-paper));
+	--udc-chosen: color-mix(in srgb, var(--udc-accent) 10%, var(--udc-paper));
+	color: var(--udc-ink);
+	font-size: 1rem;
+	line-height: 1.4;
+	text-align: start;
+}
+[data-bs-theme="dark"] .uddeim-community {
+	--udc-link: color-mix(in srgb, var(--udc-accent) 40%, var(--udc-ink));
+	--udc-chosen: color-mix(in srgb, var(--udc-accent) 32%, var(--udc-paper));
+}
+
+.uddeim-community,
+.uddeim-community * { box-sizing: border-box; }
+.uddeim-community a { text-decoration: none; }
+.uddeim-community :focus-visible { outline: 2px solid var(--udc-link); outline-offset: 2px; }
+.uddeim-community strong { font-weight: 600; }
+.uddeim-community .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.uddeim-community-me { display: flex; align-items: center; gap: .75rem; margin: 0; }
+.uddeim-community-me .uddeim-community-avatar { width: 3rem; height: 3rem; font-size: 1.25rem; }
+.uddeim-community-me a { min-width: 0; color: var(--udc-ink); overflow-wrap: anywhere; }
+.uddeim-community-me a strong { display: block; }
+.uddeim-community-me a span { color: var(--udc-link); font-size: .875rem; }
+.uddeim-community-me a:hover span { text-decoration: underline; }
+
+.uddeim-community-part + .uddeim-community-part,
+.uddeim-community-me + .uddeim-community-part { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--udc-line); }
+
+.uddeim-community .uddeim-community-title { margin: 0 0 .375rem; color: var(--udc-ink); font-size: 1rem; font-weight: 650; line-height: 1.5; }
+.uddeim-community-title a { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem .5rem; color: inherit; }
+.uddeim-community-title a:hover { color: var(--udc-link); }
+.uddeim-community-new { padding: .0625rem .5rem; border-radius: 1rem; background: var(--udc-accent); color: #fff; font-size: .8125rem; line-height: 1.25rem; white-space: nowrap; }
+.uddeim-community-total { color: var(--udc-muted); font-size: .875rem; font-weight: 400; }
+
+.uddeim-community-list { display: grid; gap: .125rem; margin: 0 -.5rem; padding: 0; list-style: none; }
+.uddeim-community-list > li { min-width: 0; margin: 0; padding: 0; border: 0; list-style: none; }
+.uddeim-community-row { position: relative; display: flex; flex: 1; align-items: flex-start; gap: .625rem; min-width: 0; padding: .5rem; border-radius: .5rem; color: var(--udc-ink); }
+.uddeim-community-row:hover { background: var(--udc-soft); color: var(--udc-ink); }
+.uddeim-community-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.uddeim-community-text strong { font-weight: 500; }
+.uddeim-community-line { display: block; color: var(--udc-muted); font-size: .875rem; }
+.uddeim-community-text small { display: block; color: var(--udc-muted); font-size: .8125rem; }
+.uddeim-community-unread strong { font-weight: 700; }
+.uddeim-community-unread .uddeim-community-line { color: var(--udc-ink); }
+.uddeim-community-unread::after { content: ""; flex: none; width: .5rem; height: .5rem; margin-top: .4375rem; border-radius: 50%; background: var(--udc-link); }
+
+.uddeim-community-avatar {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 2.25rem;
+	height: 2.25rem;
+	overflow: hidden;
+	border-radius: 50%;
+	background: var(--udc-chosen);
+	color: var(--udc-link);
+	font-weight: 600;
+}
+.uddeim-community-avatar img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+
+.uddeim-community-compose {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 2.75rem;
+	margin-top: .5rem;
+	padding: .25rem 1rem;
+	border-radius: .5rem;
+	background: var(--udc-accent);
+	color: #fff;
+	font-weight: 600;
+	text-align: center;
+}
+.uddeim-community-compose:hover { background: color-mix(in srgb, var(--udc-accent) 86%, #000); color: #fff; }
+
+.uddeim-community-quiet { margin: 0; color: var(--udc-muted); font-size: .9375rem; }
+.uddeim-community-list + .uddeim-community-quiet { margin-top: .25rem; }
+
+.uddeim-community-requests { display: block; margin-bottom: .375rem; padding: .5rem .75rem; border-radius: .5rem; background: var(--udc-chosen); color: var(--udc-ink); overflow-wrap: anywhere; }
+.uddeim-community-requests:hover { color: var(--udc-ink); }
+.uddeim-community-requests:hover strong { text-decoration: underline; }
+.uddeim-community-requests strong,
+.uddeim-community-requests span { display: block; }
+.uddeim-community-requests span { font-size: .875rem; }
+
+.uddeim-community-person { display: flex; flex-wrap: wrap; align-items: center; }
+.uddeim-community-person .uddeim-community-row { align-items: center; }
+.uddeim-community-write { position: relative; display: grid; flex: none; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: .5rem; color: var(--udc-link); }
+.uddeim-community-write:hover { background: var(--udc-soft); color: var(--udc-link); }
+.uddeim-community-write svg { width: 1.375rem; height: 1.375rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.uddeim-community-person > .uddeim-quick { flex: 0 0 100%; margin: .25rem 0 .75rem; padding: .75rem; }
+
+@media (forced-colors: active) {
+	.uddeim-community-new,
+	.uddeim-community-compose,
+	.uddeim-community-requests { border: 1px solid; }
+	.uddeim-community-unread::after { background: Highlight; forced-color-adjust: none; }
+}

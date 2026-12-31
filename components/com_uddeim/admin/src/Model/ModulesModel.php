@@ -23,6 +23,7 @@ class ModulesModel extends BaseDatabaseModel
         'mod_uddeim_mailbox'         => 'uddeIM Mailbox',
         'mod_uddeim_simple_notifier' => 'uddeIM Simple Notifier (legacy)',
         'mod_uddeim_statistics'      => 'uddeIM Statistics',
+        'mod_uddeim_community'       => 'uddeIM My Community',
         'mod_uddeimmodern'           => 'uddeIM Modern Inbox',
     ];
 

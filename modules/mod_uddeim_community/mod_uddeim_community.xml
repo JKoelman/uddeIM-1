@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="module" client="site" method="upgrade">
+	<name>MOD_UDDEIM_COMMUNITY</name>
+	<version>6.0.0-dev1</version>
+	<creationDate>2026-12-31</creationDate>
+	<author>Jaap Koelman / KoelmanLabs</author>
+	<license>GNU/GPLv3 http://www.gnu.org/licenses/gpl-3.0.html</license>
+	<description>MOD_UDDEIM_COMMUNITY_DESC</description>
+	<namespace path="src">Uddeim\Module\Community</namespace>
+	<files>
+		<folder module="mod_uddeim_community">services</folder>
+		<folder>src</folder>
+		<folder>tmpl</folder>
+		<folder>language</folder>
+	</files>
+	<media destination="mod_uddeim_community" folder="media">
+		<folder>css</folder>
+	</media>
+	<config>
+		<fields name="params">
+			<fieldset name="basic">
+				<field name="profile" type="radio" layout="joomla.form.field.radio.switcher" default="1" filter="integer" label="MOD_UDDEIM_COMMUNITY_PROFILE_LABEL" description="MOD_UDDEIM_COMMUNITY_PROFILE_DESC">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field name="pictures" type="radio" layout="joomla.form.field.radio.switcher" default="1" filter="integer" label="MOD_UDDEIM_COMMUNITY_PICTURES_LABEL" description="MOD_UDDEIM_COMMUNITY_PICTURES_DESC">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field name="messages" type="radio" layout="joomla.form.field.radio.switcher" default="1" filter="integer" label="MOD_UDDEIM_COMMUNITY_SHOW_MESSAGES_LABEL" description="MOD_UDDEIM_COMMUNITY_SHOW_MESSAGES_DESC">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field name="messages_limit" type="number" default="3" min="0" max="20" filter="integer" showon="messages:1" label="MOD_UDDEIM_COMMUNITY_MESSAGES_LIMIT_LABEL" description="MOD_UDDEIM_COMMUNITY_MESSAGES_LIMIT_DESC" />
+				<field name="messages_text" type="radio" layout="joomla.form.field.radio.switcher" default="1" filter="integer" showon="messages:1" label="MOD_UDDEIM_COMMUNITY_MESSAGES_TEXT_LABEL">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field name="forum" type="radio" layout="joomla.form.field.radio.switcher" default="1" filter="integer" label="MOD_UDDEIM_COMMUNITY_SHOW_FORUM_LABEL" description="MOD_UDDEIM_COMMUNITY_SHOW_FORUM_DESC">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field name="forum_limit" type="number" default="3" min="1" max="20" filter="integer" showon="forum:1" label="MOD_UDDEIM_COMMUNITY_FORUM_LIMIT_LABEL" />
+				<field name="connections" type="radio" layout="joomla.form.field.radio.switcher" default="1" filter="integer" label="MOD_UDDEIM_COMMUNITY_SHOW_CONNECTIONS_LABEL" description="MOD_UDDEIM_COMMUNITY_SHOW_CONNECTIONS_DESC">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field name="connections_limit" type="number" default="5" min="0" max="20" filter="integer" showon="connections:1" label="MOD_UDDEIM_COMMUNITY_CONNECTIONS_LIMIT_LABEL" description="MOD_UDDEIM_COMMUNITY_CONNECTIONS_LIMIT_DESC" />
+			</fieldset>
+			<fieldset name="advanced">
+				<field name="layout" type="modulelayout" label="JFIELD_ALT_LAYOUT_LABEL" class="form-select" validate="moduleLayout" />
+				<field name="moduleclass_sfx" type="textarea" label="COM_MODULES_FIELD_MODULECLASS_SFX_LABEL" rows="3" validate="CssIdentifier" />
+				<field name="cache" type="hidden" default="0" />
+			</fieldset>
+		</fields>
+	</config>
+</extension>

@@ -18,6 +18,8 @@ mod_uddeim_simple_notifier_j50    legacy, icon with message count; use
                                   the layout "icon" of mod_uddeim
 mod_uddeim_mailbox_j50            mailbox module
 mod_uddeim_statistics_j50         statistics module
+mod_uddeim_community_j50          messages, forum and connections of the
+                                  user in one block
 plug_uddeim_contentlink_j50       link to the compose form in content
 plug_uddeim_kunena_j50            private messages in the Kunena forum
 plug_uddeim_hooks_j50             legacy, only for older extensions that
@@ -93,6 +95,21 @@ mod_uddeim_statistics                                    (MODULE)
 A statistics module for uddeIM. Install this module with the 
 module installer. The module shows some statistics about 
 numbers of PMs written with uddeIM (all, last 7/30/365 days).
+Note: This module does several database queries. Do not install
+when you have performance problems on your server.
+
+
+mod_uddeim_community                                     (MODULE)
+------------------------------------------------------------------
+The module "My Community", for Joomla 5 and 6. One block for users
+who are logged in, with their new messages and newest conversations,
+new replies in topics of Kunena that they are subscribed to, and
+their connection requests and connections of Community Builder. A
+part is left out when its extension is not on the site. Each part
+can also be switched off.
+The conversations need "Other extensions may read messages" in the
+settings of uddeIM. The forum part needs the setting of Kunena that
+shows new posts.
 Note: This module does several database queries. Do not install
 when you have performance problems on your server.
 

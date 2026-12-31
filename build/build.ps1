@@ -34,6 +34,7 @@ $packageParts = @(
     @('modules/mod_uddeim_mailbox',            'mod_uddeim_mailbox.xml',         'mod_uddeim_mailbox'),
     @('modules/mod_uddeim_simple_notifier',    'mod_uddeim_simple_notifier.xml', 'mod_uddeim_simple_notifier'),
     @('modules/mod_uddeim_statistics',         'mod_uddeim_statistics.xml',      'mod_uddeim_statistics'),
+    @('modules/mod_uddeim_community',          'mod_uddeim_community.xml',       'mod_uddeim_community'),
     @('plugins/plug_uddeim_contentlink',       'uddeim_contentlink.xml',         'plug_uddeim_contentlink'),
     @('plugins/plug_uddeim_kunena',            'uddeim_kunena.xml',              'plug_uddeim_kunena'),
     @('plugins/plug_uddeim_hooks',             'uddeim_hooks.xml',               'plug_uddeim_hooks'),

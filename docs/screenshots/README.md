@@ -103,6 +103,12 @@ The modules, here the mailbox, the notifier, the simple notifier and the statist
 
 <a href="modern-modules.png"><img src="modern-modules.png" alt="The modules in the template modern, with the folders and the number of messages, the newest messages, a small counter and the statistics, in light and dark" width="700"></a>
 
+### The module My Community
+
+One block for users who are logged in, on Joomla 6 with Kunena 8.0.0-RC1 and Community Builder: their newest conversations, new replies in topics that they follow, and their connections. The button next to a connection opens a short form for a message. Without Kunena or Community Builder, that part is left out.
+
+<a href="module-community.png"><img src="module-community.png" alt="The module My Community, first with the messages, the new replies in the forum and the connections, and then with the short form for a message to a connection" width="700"></a>
+
 ### Other templates
 
 Four of the other included templates:

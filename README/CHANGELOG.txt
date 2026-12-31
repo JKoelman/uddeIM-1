@@ -604,6 +604,13 @@ Fixed - online status:
 146.) A sent message in a conversation shows the online status of the
      recipient, not always "online".
 
+New - module "uddeIM My Community":
+147.) One block for users who are logged in: new messages and the newest
+     conversations, new replies in topics of Kunena that they follow,
+     and connection requests and connections of Community Builder with
+     a button to write a message. Kunena and Community Builder are
+     optional. Not published after the installation.
+
 
 Changes in 5.6.3:
 =================

@@ -15,6 +15,7 @@
 		<file type="module" id="mod_uddeim_mailbox" client="site">mod_uddeim_mailbox.zip</file>
 		<file type="module" id="mod_uddeim_simple_notifier" client="site">mod_uddeim_simple_notifier.zip</file>
 		<file type="module" id="mod_uddeim_statistics" client="site">mod_uddeim_statistics.zip</file>
+		<file type="module" id="mod_uddeim_community" client="site">mod_uddeim_community.zip</file>
 		<file type="plugin" id="uddeim_contentlink" group="content">plug_uddeim_contentlink.zip</file>
 		<file type="plugin" id="uddeim_kunena" group="kunena">plug_uddeim_kunena.zip</file>
 		<file type="plugin" id="uddeim_hooks" group="system">plug_uddeim_hooks.zip</file>

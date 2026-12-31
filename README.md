@@ -78,6 +78,7 @@ These modules and plugins are part of `pkg_uddeim_<version>.zip`. They are also 
 | `mod_uddeim_simple_notifier_j50.zip` | Legacy: icon with the number of new messages, use the layout "icon" of `mod_uddeim` |
 | `mod_uddeim_mailbox_j50.zip` | Mailbox navigation and message counters |
 | `mod_uddeim_statistics_j50.zip` | Aggregate messaging statistics |
+| `mod_uddeim_community_j50.zip` | [My Community](docs/screenshots/README.md#the-module-my-community): one block with the newest conversations, new replies in the Kunena forum and connections of Community Builder |
 | `plug_uddeim_contentlink_j50.zip` | Links and buttons in content to write a message to a user, without leaving the page. Also for contacts of Joomla, and for events, see [JEM integration](#jem-integration). Optionally a notice for the author when an article is published |
 | `plug_uddeim_kunena_j50.zip` | Private messages in the Kunena forum, see [Kunena integration](#kunena-integration) |
 | `plug_uddeim_privacy_j50.zip` | Adds the messages and settings of a user to the privacy requests of Joomla (export and removal), see the [FAQ](README/FAQ.md#a-user-asks-for-a-copy-or-the-removal-of-personal-data-what-can-i-do) |
@@ -89,7 +90,7 @@ These modules and plugins are part of `pkg_uddeim_<version>.zip`. They are also 
 
 uddeIM has its own message search. The former package `pkg_uddeim_search_j50.zip` and plugin `plug_uddeim_searchbot_j50.zip` are no longer needed; see [Installation and upgrade](README/INSTALL%20AND%20UPGRADE.txt) for removing them.
 
-The mailbox and statistics modules perform additional database queries; consider their impact on busy sites.
+The mailbox, statistics and My Community modules perform additional database queries; consider their impact on busy sites.
 
 ## Community Builder integration
 
