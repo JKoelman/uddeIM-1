@@ -295,9 +295,10 @@
   const showLast = (last) => {
     const line = setting?.querySelector('[data-uddeim-push-last]');
 
-    if (line && last?.known) {
+    // Without a real message yet there is nothing to tell. A line about that seems to contradict a test that arrived.
+    if (line && last?.known && last.at) {
       const time = new Intl.DateTimeFormat(document.documentElement.lang || undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(last.at * 1000);
-      line.textContent = last.at ? (last.accepted ? text.LAST_ACCEPTED : text.LAST_REFUSED).replace('%s', time) : text.LAST_NONE;
+      line.textContent = (last.accepted ? text.LAST_ACCEPTED : text.LAST_REFUSED).replace('%s', time);
       line.hidden = false;
     }
   };

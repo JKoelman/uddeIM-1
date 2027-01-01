@@ -30,7 +30,7 @@ final class UddeimPush extends CMSPlugin implements SubscriberInterface
     use DatabaseAwareTrait;
 
     /** Texts for the script, see push.js. */
-    private const TEXTS = ['TITLE', 'BODY', 'ON', 'OFF', 'OTHER', 'DENIED', 'INSECURE', 'UNSUPPORTED', 'IPHONE', 'FAILED', 'TEST_SENT', 'TEST_SHOWN', 'TEST_LATE', 'TEST_FAILED', 'TEST_LOGIN', 'LAST_NONE', 'LAST_ACCEPTED', 'LAST_REFUSED'];
+    private const TEXTS = ['TITLE', 'BODY', 'ON', 'OFF', 'OTHER', 'DENIED', 'INSECURE', 'UNSUPPORTED', 'IPHONE', 'FAILED', 'TEST_SENT', 'TEST_SHOWN', 'TEST_LATE', 'TEST_FAILED', 'TEST_LOGIN', 'LAST_ACCEPTED', 'LAST_REFUSED'];
 
     /** Recipients of the messages in this request, as keys. */
     private array $recipients = [];
