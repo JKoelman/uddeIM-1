@@ -11,6 +11,7 @@
 
   const { text } = options;
   const day = 86400000;
+  const hour = 3600000;
   const patience = 20000;
   const storageKey = `uddeim.push.${options.worker}`;
   const isSupported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
@@ -21,7 +22,7 @@
   let isBusy = false;
   let tests = 0;
 
-  // { user: whose notifications this browser gets, at: when the site last heard of it, hidden: users who do not want the button }
+  // { user: whose notifications this browser gets, at: when the site last heard of it, checked: when the page last asked if the site knows it, hidden: users who do not want the button }
   const read = () => {
     try {
       return JSON.parse(localStorage.getItem(storageKey)) || {};
@@ -137,16 +138,12 @@
     });
   };
 
-  const turnOn = async () => {
-    // Ask first: Safari only allows the question directly after a click.
-    if (await Notification.requestPermission() !== 'granted') {
-      return '';
-    }
-
+  /** @return {Promise<boolean>} false if the site does not accept the address of this browser */
+  const subscribe = async (isNew = false) => {
     const registration = await waitUntilActive(await navigator.serviceWorker.register(getWorkerAddress(), { scope: getScope() }));
     const old = await registration.pushManager.getSubscription();
 
-    if (old && !hasOurKey(old)) {
+    if (old && (isNew || !hasOurKey(old))) {
       await old.unsubscribe();
     }
 
@@ -159,12 +156,21 @@
     if (!await tell('on', subscription)) {
       await subscription.unsubscribe();
 
-      return text.FAILED;
+      return false;
     }
 
     write({ user: options.user, at: Date.now() });
 
-    return '';
+    return true;
+  };
+
+  const turnOn = async () => {
+    // Ask first: Safari only allows the question directly after a click.
+    if (await Notification.requestPermission() !== 'granted') {
+      return '';
+    }
+
+    return await subscribe() ? '' : text.FAILED;
   };
 
   const turnOff = async () => {
@@ -263,14 +269,28 @@
     }
   };
 
-  /** Someone on the site does not need the notification any more, and the site hears once a day that this browser is still there. */
+  const showLast = (last) => {
+    const line = setting?.querySelector('[data-uddeim-push-last]');
+
+    if (line && last?.known) {
+      const time = new Intl.DateTimeFormat(document.documentElement.lang || undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(last.at * 1000);
+      line.textContent = last.at ? (last.accepted ? text.LAST_ACCEPTED : text.LAST_REFUSED).replace('%s', time) : text.LAST_NONE;
+      line.hidden = false;
+    }
+  };
+
+  /**
+   * Someone on the site does not need the notification any more, and the site hears once a day that this browser is still there.
+   * The site forgets an address that the push service does not know any more, but the browser does not notice that. Then it needs
+   * a new one. At the settings, the answer of the site also shows if the site or the device is the cause when nothing comes.
+   */
   const refresh = async () => {
     if (!window.isSecureContext || !isSupported || Notification.permission !== 'granted') {
       return;
     }
 
     const subscription = await getSubscription();
-    const { user, at = 0 } = read();
+    const { user, checked = 0 } = read();
 
     if (!subscription || user !== options.user) {
       return;
@@ -280,25 +300,31 @@
     // The language of the user or the address of the site can be another one now.
     await navigator.serviceWorker.register(getWorkerAddress(), { scope: getScope() });
 
-    if (Date.now() - at > day && await tell('on', subscription)) {
+    if (setting || Date.now() - checked > hour) {
+      let last = await ask('last', subscription);
+
+      if (!last?.checked) {
+        return;
+      }
+
+      write({ checked: Date.now() });
+
+      if (!last.known && !isBusy) {
+        isBusy = true;
+
+        try {
+          last = await subscribe(true) ? await ask('last', await getSubscription()) : null;
+        } finally {
+          isBusy = false;
+          await show();
+        }
+      }
+
+      showLast(last);
+    }
+
+    if (Date.now() - (read().at || 0) > day && await tell('on', await getSubscription())) {
       write({ at: Date.now() });
-    }
-  };
-
-  /** So that it is clear if the site or the device is the cause, when a notification does not come. */
-  const showLast = async () => {
-    const line = setting?.querySelector('[data-uddeim-push-last]');
-
-    if (!line || await getState() !== 'ON') {
-      return;
-    }
-
-    const last = await ask('last', await getSubscription());
-
-    if (last?.known) {
-      const time = new Intl.DateTimeFormat(document.documentElement.lang || undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(last.at * 1000);
-      line.textContent = last.at ? (last.accepted ? text.LAST_ACCEPTED : text.LAST_REFUSED).replace('%s', time) : text.LAST_NONE;
-      line.hidden = false;
     }
   };
 
@@ -312,7 +338,8 @@
     channel.addEventListener('message', ({ data }) => {
       const chat = document.getElementById('uddeim-chat-panel');
 
-      if (data === 'who is chatting' && chat && !chat.hidden && document.hasFocus()) {
+      // On a phone, a page can keep the focus after the user went to the home screen, so it must be in view too.
+      if (data === 'who is chatting' && chat && !chat.hidden && document.visibilityState === 'visible' && document.hasFocus()) {
         channel.postMessage('chatting');
       }
     });
@@ -341,5 +368,5 @@
     show();
   });
   show().catch(() => {});
-  refresh().then(showLast).catch(() => {});
+  refresh().catch(() => {});
 })(document, Joomla);

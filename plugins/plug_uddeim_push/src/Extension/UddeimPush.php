@@ -216,21 +216,25 @@ final class UddeimPush extends CMSPlugin implements SubscriberInterface
         $event->updateEventResult(['done' => $this->change()]);
     }
 
-    /** When the last message was reported to this browser: at (seconds, 0 = never) and accepted. */
+    /** When the last message was reported to this browser: at (seconds, 0 = never) and accepted. Without checked, known says nothing. */
     private function getLast(): array
     {
-        $last = null;
+        $last    = null;
+        $checked = false;
 
         try {
             if ($this->isMember() && Session::checkToken()) {
                 $userId = (int) $this->getApplication()->getIdentity()->id;
-                $last   = $this->getDevices()->getLast($userId, $this->getApplication()->getInput()->post->getString('endpoint', ''));
+                // Not getString: a filter can change the address, and then the site seems not to know it.
+                $last    = $this->getDevices()->getLast($userId, (string) $this->getApplication()->getInput()->post->getRaw('endpoint', ''));
+                $checked = true;
             }
         } catch (\Throwable $e) {
             $this->log($e);
         }
 
         return [
+            'checked'  => $checked,
             'known'    => (bool) $last,
             'at'       => $last?->signaled ? Factory::getDate($last->signaled)->toUnix() : 0,
             'accepted' => $last && $last->status >= 200 && $last->status < 300,
