@@ -183,7 +183,7 @@ A notification on the phone or computer when there is a new message, also while 
 **What it adds:**
 
 - Users turn on the notifications with a button at the module uddeIM Notifier or below their settings in uddeIM, for each browser. There they can also send a test.
-- The notification only says that there is a new message, or how many are unread. It does not say who wrote it or what is in it. A click opens the message, or the inbox if there are more.
+- The notification only says that there is a new message, not who wrote it or what is in it. A click opens the message.
 - It works for every message in uddeIM, with or without the chat window.
 
 **Before you use it:** the site needs https. On an iPhone or iPad, users first add the site to the Home Screen.
