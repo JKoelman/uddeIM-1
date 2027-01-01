@@ -89,6 +89,17 @@ final class Devices
         }
     }
 
+    /** @return int the user who gets the notifications of this browser, 0 = unknown or disabled */
+    public function getUser(string $endpoint): int
+    {
+        $hash  = hash('sha256', $endpoint);
+        $query = $this->db->getQuery(true)->select($this->db->quoteName('p.userid'))->from($this->db->quoteName('#__uddeim_push', 'p'))
+            ->innerJoin($this->db->quoteName('#__users', 'u'), $this->db->quoteName('u.id') . ' = ' . $this->db->quoteName('p.userid'))
+            ->where($this->db->quoteName('u.block') . ' = 0')->where($this->db->quoteName('p.hash') . ' = :hash')->bind(':hash', $hash);
+
+        return (int) $this->db->setQuery($query)->loadResult();
+    }
+
     /** @return object|null signaled (null = never), status (0 = no answer) */
     public function getLast(int $userId, string $endpoint): ?object
     {

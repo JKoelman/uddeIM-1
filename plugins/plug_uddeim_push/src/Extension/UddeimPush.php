@@ -30,7 +30,7 @@ final class UddeimPush extends CMSPlugin implements SubscriberInterface
     use DatabaseAwareTrait;
 
     /** Texts for the script, see push.js. */
-    private const TEXTS = ['TITLE', 'BODY', 'ON', 'OFF', 'OTHER', 'DENIED', 'INSECURE', 'UNSUPPORTED', 'IPHONE', 'FAILED', 'TEST_SENT', 'TEST_SHOWN', 'TEST_LATE', 'TEST_FAILED', 'LAST_NONE', 'LAST_ACCEPTED', 'LAST_REFUSED'];
+    private const TEXTS = ['TITLE', 'BODY', 'TITLE_MORE', 'BODY_MORE', 'ON', 'OFF', 'OTHER', 'DENIED', 'INSECURE', 'UNSUPPORTED', 'IPHONE', 'FAILED', 'TEST_SENT', 'TEST_SHOWN', 'TEST_LATE', 'TEST_FAILED', 'LAST_NONE', 'LAST_ACCEPTED', 'LAST_REFUSED'];
 
     /** Recipients of the messages in this request, as keys. */
     private array $recipients = [];
@@ -133,7 +133,7 @@ final class UddeimPush extends CMSPlugin implements SubscriberInterface
             }
 
             // Chrome on Android can hide a notification as possible spam, and looks at the text for that. So it says which site it is.
-            foreach (['TITLE', 'BODY'] as $key) {
+            foreach (['TITLE', 'BODY', 'TITLE_MORE', 'BODY_MORE'] as $key) {
                 $texts[$key] = str_replace('%s', (string) $app->get('sitename'), $texts[$key]);
             }
 
@@ -207,6 +207,12 @@ final class UddeimPush extends CMSPlugin implements SubscriberInterface
             return;
         }
 
+        if ($input->post->getCmd('action') === 'count') {
+            $event->updateEventResult(['unread' => $this->countUnread()]);
+
+            return;
+        }
+
         if ($input->post->getCmd('action') === 'last') {
             $event->updateEventResult($this->getLast());
 
@@ -214,6 +220,32 @@ final class UddeimPush extends CMSPlugin implements SubscriberInterface
         }
 
         $event->updateEventResult(['done' => $this->change()]);
+    }
+
+    /**
+     * The number of unread messages, for the text of the notification. The worker asks this, often long after the user was on the
+     * site, so there is no login. Only this browser, the site and the push service know the address, and the answer is only a number.
+     */
+    private function countUnread(): int
+    {
+        try {
+            $userId = $this->getDevices()->getUser((string) $this->getApplication()->getInput()->post->getRaw('endpoint', ''));
+
+            if ($userId && $this->getApi()) {
+                return (int) $this->getDatabase()->setQuery('SELECT COUNT(*)' . $this->getUnread($userId))->loadResult();
+            }
+        } catch (\Throwable $e) {
+            $this->log($e);
+        }
+
+        return 0;
+    }
+
+    /** Needs getApi() first. */
+    private function getUnread(int $userId): string
+    {
+        return ' FROM ' . $this->getDatabase()->quoteName('#__uddeim') . " WHERE toid = $userId AND toread = 0 AND totrash = 0 AND archived = 0 AND "
+            . $this->getDatabase()->quoteName('delayed') . ' = 0' . \uddeIMnotExpired('');
     }
 
     /** When the last message was reported to this browser: at (seconds, 0 = never) and accepted. Without checked, known says nothing. */
@@ -288,9 +320,7 @@ final class UddeimPush extends CMSPlugin implements SubscriberInterface
 
         if ($this->isMember()) {
             $userId = (int) $this->getApplication()->getIdentity()->id;
-            $ids    = $this->getDatabase()->setQuery('SELECT id FROM ' . $this->getDatabase()->quoteName('#__uddeim')
-                . " WHERE toid = $userId AND toread = 0 AND totrash = 0 AND archived = 0 AND " . $this->getDatabase()->quoteName('delayed') . ' = 0'
-                . \uddeIMnotExpired(''), 0, 2)->loadColumn();
+            $ids    = $this->getDatabase()->setQuery('SELECT id' . $this->getUnread($userId), 0, 2)->loadColumn();
 
             if (\count($ids) === 1) {
                 return $api->getLinkToMessage($ids[0], 2);
