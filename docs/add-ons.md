@@ -24,7 +24,7 @@ The pictures show the development version on Joomla 6, with invented names and m
 
 The page **Modules and plugins** of uddeIM shows which add-ons are installed and enabled. When you use one of the extensions above, it also shows the add-on that you do not have yet. The chat window and the push notifications are always in the list.
 
-Update an add-on separately when you update uddeIM.
+New versions of the add-ons and the chat window appear in **System > Update > Extensions**, each on its own line. Select them together with uddeIM.
 
 ---
 
@@ -168,7 +168,7 @@ A button in the corner of every page, for users who are logged in, opens a small
 
 New messages do not arrive at once: the browser asks the site for them. The administrator chooses how often.
 
-**Before you use it:** in the settings of uddeIM, set **Integration > Other extensions may read messages** to **Only of the logged in user**. Without this setting there is no window.
+**Good to know:** the window needs the setting **Integration > Other extensions may read messages** of uddeIM. It is on **Only of the logged in user** by default. With **No** there is no window.
 
 <a href="screenshots/chat.png"><img src="screenshots/chat.png" alt="A topic in the forum with the chat window open, with a conversation between Laura and Tom" width="700"></a>
 

@@ -43,18 +43,19 @@
         const rows = ({ row }) => [...row.querySelectorAll('tbody tr')].map((line) => ({
             id: line.querySelector('select').name.match(/\[(\d+)\]/)[1],
             mode: line.querySelector('select'),
-            max: line.querySelector('input[type="number"]'),
+            max: line.querySelector('input[name$="[max]"]'),
+            stored: line.querySelector('input[name$="[stored]"]'),
             boxes: [...line.querySelectorAll('input[type="checkbox"]')],
         }));
-        const rule = (mode, max, to) => ({ mode, max, to: mode === 'groups' ? to : [] });
+        const rule = (mode, max, stored, to) => ({ mode, max, stored, to: mode === 'groups' ? to : [] });
         const value = (setting) => {
             const { fields } = setting;
             const first = fields[0];
             if (!first) return '';
             if (isRules(setting)) {
-                const rules = rows(setting).map(({ id, mode, max, boxes }) => [id, rule(mode.value, max.value, boxes.filter((box) => box.checked).map((box) => box.value))]);
+                const rules = rows(setting).map(({ id, mode, max, stored, boxes }) => [id, rule(mode.value, max.value, stored.value, boxes.filter((box) => box.checked).map((box) => box.value))]);
                 // A table without rules is stored as an empty setting.
-                return rules.every(([, { mode, max }], index) => mode === rows(setting)[index].mode.options[0].value && max === '') ? '' : JSON.stringify(Object.fromEntries(rules));
+                return rules.every(([, { mode, max, stored }], index) => mode === rows(setting)[index].mode.options[0].value && max === '' && stored === '') ? '' : JSON.stringify(Object.fromEntries(rules));
             }
             if (first.type === 'radio') return fields.find((field) => field.checked)?.value ?? '';
             if (first.type === 'checkbox') return fields.filter((field) => field.checked).map((field) => field.value).sort().join(',');
@@ -65,12 +66,13 @@
             const first = fields[0];
             if (isRules(setting)) {
                 const rules = next === '' ? {} : JSON.parse(next);
-                rows(setting).forEach(({ id, mode, max, boxes }) => {
-                    const entry = rules[id] ?? rule(mode.options[0].value, '', []);
+                rows(setting).forEach(({ id, mode, max, stored, boxes }) => {
+                    const entry = rules[id] ?? rule(mode.options[0].value, '', '', []);
                     if ([...mode.options].some((option) => option.value === entry.mode)) mode.value = entry.mode;
                     max.value = entry.max;
+                    stored.value = entry.stored;
                     boxes.forEach((box) => { box.checked = entry.to.includes(box.value); });
-                    [mode, max].forEach((field) => field.dispatchEvent(new Event('change', { bubbles: true })));
+                    [mode, max, stored].forEach((field) => field.dispatchEvent(new Event('change', { bubbles: true })));
                 });
                 return;
             }
@@ -168,6 +170,28 @@
         // So that the page opens the same tab after saving.
         remember(current);
 
+        /** A found setting that has no effect yet: say which setting to change first, with a button that goes there. */
+        const updateIdle = (setting) => {
+            const idle = page.classList.contains('uim-filtered') && !setting.row.hidden && !shown(setting);
+            const needs = setting.row.querySelector('.uim-needs');
+            setting.row.classList.toggle('uim-idle', idle);
+            needs.hidden = !idle;
+            if (!idle) return;
+            // The first setting to change: a parent can be hidden as well.
+            let parent = setting;
+            while (!shown(parent) && parent.parents.length) parent = parent.parents.find((candidate) => !shown(candidate)) ?? parent.parents[parent.parents.length - 1];
+            // Keep the same button: a click on it can also be what ends the typing in a field.
+            if (setting.needs === parent) return;
+            setting.needs = parent;
+            const button = element('button', '', parent.label);
+            const [before, after = ''] = Joomla.Text._('COM_UDDEIM_SETTINGS_NEEDS').split('%s');
+            button.type = 'button';
+            button.addEventListener('click', () => {
+                if (parent.row.hidden) reveal(parent);
+                else focus(parent);
+            });
+            needs.replaceChildren(before, button, after);
+        };
         const show = () => {
             const query = plain(search.value.trim());
             const filtered = query !== '' || only.checked;
@@ -175,17 +199,8 @@
             page.classList.toggle('uim-filtered', filtered);
             settings.forEach((setting) => {
                 const match = !filtered || ((!only.checked || isCustom(setting) || isChanged(setting)) && setting.words.includes(query));
-                const idle = filtered && match && !shown(setting);
-                const needs = setting.row.querySelector('.uim-needs');
                 setting.row.hidden = !match;
-                setting.row.classList.toggle('uim-idle', idle);
-                needs.hidden = !idle;
-                if (idle) {
-                    // The first setting to change: a parent can be hidden as well.
-                    let parent = setting;
-                    while (!shown(parent) && parent.parents.length) parent = parent.parents.find((candidate) => !shown(candidate)) ?? parent.parents[parent.parents.length - 1];
-                    needs.textContent = text('NEEDS', parent.label);
-                }
+                updateIdle(setting);
                 if (match) found += 1;
             });
             sections.forEach((section) => {
@@ -225,12 +240,15 @@
         only.addEventListener('change', show);
         // Enter searches, it does not save.
         search.addEventListener('keydown', (event) => { if (event.key === 'Enter') event.preventDefault(); });
+        const focus = (setting) => {
+            if (setting.lifespan) setting.fields[0].closest('.uim-field').hidden = false;
+            setting.fields[0]?.focus();
+        };
         /** Bring a setting into view, also when it is on another tab. */
         const reveal = (setting) => {
             go(setting.tab);
             if (setting.group.tagName === 'DETAILS') setting.group.open = true;
-            if (setting.lifespan) setting.fields[0].closest('.uim-field').hidden = false;
-            setting.fields[0]?.focus();
+            focus(setting);
         };
 
         // ---- Defaults, notices and the number of changes
@@ -349,7 +367,12 @@
             else refresh();
         });
         // Joomla hides and shows dependent settings on "change" of the field itself, so before this.
-        form.addEventListener('change', (event) => { if (event.target !== search && event.target !== only) refresh(); });
+        form.addEventListener('change', (event) => {
+            if (event.target === search || event.target === only) return;
+            refresh();
+            // Not the whole search: with "changed", a setting would disappear while it is being changed.
+            settings.forEach(updateIdle);
+        });
         form.addEventListener('focusout', (event) => { if (event.target.closest('[data-uddeim-setting]')) window.setTimeout(refresh, 200); });
 
         // Restore only representable values into controls, never into the stored config.

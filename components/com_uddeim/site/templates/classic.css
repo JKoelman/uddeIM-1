@@ -66,9 +66,10 @@
 	--u-i-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12 3.8 2.5 5.2 5.7.8-4.1 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4.1-4 5.7-.8z'/%3E%3C/svg%3E");
 	--u-i-staron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12 3.8 2.5 5.2 5.7.8-4.1 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4.1-4 5.7-.8z' fill='black'/%3E%3C/svg%3E");
 	--u-i-trash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6.5h16M9 6V4h6v2M6 6.5l1 13.5h10l1-13.5M10 10.5v6M14 10.5v6'/%3E%3C/svg%3E");
+	--u-i-download: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11M7.5 10.5 12 15l4.5-4.5M4.5 19.5h15'/%3E%3C/svg%3E");
 	--u-i-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 14.5 6-6 6 6'/%3E%3C/svg%3E");
 }
-#uddeim img[src*="/com_uddeim/templates/"]:is([src*="/menu_inbox."], [src*="/menu_outbox."], [src*="/menu_new."], [src*="/menu_trashcan."], [src*="/menu_archive."], [src*="/menu_book."], [src*="/menu_postbox."], [src*="/menu_settings."], [src*="/new_im."], [src*="/nonew_im."], [src*="/outnew_im."], [src*="/trash."], [src*="/forward."], [src*="/archive."], [src*="/unarchive."], [src*="/recycle."], [src*="/restore."], [src*="/reply."], [src*="/attachment."], [src*="/staron."], [src*="/staroff."], [src*="/icon_updown."], [src*="/icon_down."], [src*="/icon_up."], [src*="/edit."], [src*="/envelope."], [src*="/email."], [src*="/page_white_magnify."]) {
+#uddeim img[src*="/com_uddeim/templates/"]:is([src*="/menu_overview."], [src*="/menu_inbox."], [src*="/menu_outbox."], [src*="/menu_new."], [src*="/menu_trashcan."], [src*="/menu_archive."], [src*="/menu_book."], [src*="/menu_postbox."], [src*="/menu_settings."], [src*="/new_im."], [src*="/nonew_im."], [src*="/outnew_im."], [src*="/trash."], [src*="/forward."], [src*="/archive."], [src*="/unarchive."], [src*="/recycle."], [src*="/restore."], [src*="/reply."], [src*="/attachment."], [src*="/staron."], [src*="/staroff."], [src*="/icon_updown."], [src*="/icon_down."], [src*="/icon_up."], [src*="/edit."], [src*="/envelope."], [src*="/email."], [src*="/disk."], [src*="/page_white_magnify."]) {
 	width: 1.15rem;
 	height: 1.15rem;
 	max-width: none;
@@ -87,6 +88,7 @@
 #uddeim img:is([src*="/menu_archive."], [src*="/archive."]) { --i: var(--u-i-archive); }
 #uddeim img:is([src*="/menu_book."]) { --i: var(--u-i-people); }
 #uddeim img:is([src*="/menu_postbox."], [src*="/new_im."], [src*="/outnew_im."], [src*="/envelope."], [src*="/email."]) { --i: var(--u-i-mail); }
+#uddeim img:is([src*="/disk."]) { --i: var(--u-i-download); }
 #uddeim img:is([src*="/menu_settings."]) { --i: var(--u-i-settings); }
 #uddeim img:is([src*="/nonew_im."]) { --i: var(--u-i-opened); }
 #uddeim img:is([src*="/forward."]) { --i: var(--u-i-forward); }
@@ -180,7 +182,7 @@
 #uddeim #uddeim-writeform form > table { width: 100%; }
 #uddeim #uddeim-writeform:not(.user-list) form > table tr { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .5rem 1rem; }
 #uddeim #uddeim-writeform:not(.user-list) form > table tr + tr { margin-top: .5rem; }
-#uddeim #uddeim-writeform:not(.user-list) form > table tr + tr:not(:has(input)) { justify-content: flex-end; }
+#uddeim #uddeim-writeform:not(.user-list) form > table tr + tr:not(:has(input, [data-uddeim-recipient-display])) { justify-content: flex-end; }
 #uddeim #uddeim-writeform:not(.user-list) form > table td:has(input[type="text"]) { flex: 1 1 16rem; font-weight: 600; }
 #uddeim #uddeim-writeform:not(.user-list) form > table td:has(.alert) { flex: 1 1 100%; }
 #uddeim #uddeim-writeform input[type="text"]:not([name="characterstyped"]), #uddeim #uddeim-writeform textarea { width: 100%; border: 1px solid var(--u-line); border-radius: var(--u-round); padding: .6rem .75rem; font: inherit; font-weight: 400; font-size: 1rem; background: var(--u-paper); color: var(--u-ink); }
@@ -233,11 +235,15 @@
 #uddeim #uddeim-overview tr[class*="messagebody2"]:hover > td { background: none; }
 #uddeim #uddeim-overview tr.uddeim-messagebody2header > td { padding: .7rem .6rem .2rem !important; }
 #uddeim #uddeim-overview tr.uddeim-messagebody2header > td:nth-child(2) { white-space: nowrap; }
-#uddeim #uddeim-overview tr.uddeim-messagebody2header > td:nth-child(3) { font-weight: 600; }
+#uddeim #uddeim-overview tr.uddeim-messagebody2header > td:nth-child(3),
 #uddeim #uddeim-overview tr.uddeim-messagebody2header > td:nth-child(4) { color: var(--u-muted); font-size: .9rem; }
 #uddeim #uddeim-overview tr.uddeim-messagebody2body > td { border-top: 0; padding: .2rem .6rem .8rem !important; }
 #uddeim #uddeim-overview .uddeim-messagebody2 > a { color: var(--u-ink); text-decoration: none; }
 #uddeim #uddeim-overview .uddeim-messagebody2 br, #uddeim #uddeim-overview .uddeim-replyquote br { display: inline; }
+#uddeim .uddeim-quote { margin: .5rem 0 1rem; padding: 0 0 0 .75rem; border: 0; border-left: 3px solid var(--u-line); background: none; color: var(--u-muted); font-size: .95em; overflow-wrap: anywhere; }
+#uddeim #uddeim-overview .uddeim-quote br { display: inline; }
+#uddeim p:has([name="about"]:not(:checked)) + .uddeim-compose-quote,
+#uddeim .uddeim-compose-quote:has([name="quote"]:not(:checked)) .uddeim-quote { display: none; }
 #uddeim .uddeim-replyquote { margin-top: 1em; padding-left: .75rem; border-left: 3px solid var(--u-line); color: var(--u-muted); font-size: .95em; }
 
 /* ---------- Attachments ---------- */
@@ -245,7 +251,7 @@
 #uddeim .uddeim-messageattachments { margin: 0 0 1.25rem; padding: 0; border: 0; background: none; }
 #uddeim .uddeim-messagebody:has(+ .uddeim-messageattachments) { margin-bottom: .75rem; }
 #uddeim .uddeim-attachmentlist { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; margin: 0; padding: 0; }
-#uddeim .uddeim-attachmentlist li { display: block; margin: 0; padding: .4rem .75rem; border: 1px solid var(--u-line); border-radius: var(--u-round); background: var(--u-paper); overflow-wrap: anywhere; }
+#uddeim .uddeim-attachmentlist li { display: block; margin: 0; padding: .4rem .75rem; border: 1px solid var(--u-line); border-radius: var(--u-round); background: var(--u-head); overflow-wrap: anywhere; }
 #uddeim .uddeim-attachmentsize, #uddeim .uddeim-attachmentnote { color: var(--u-muted); font-size: .9rem; }
 #uddeim .uddeim-attachmentbox label { font-weight: 600; }
 

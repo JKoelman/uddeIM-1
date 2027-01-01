@@ -371,7 +371,7 @@ class com_uddeimInstallerScript extends \stdClass
         $columns = [
             '#__uddeim' => ['toreaddate' => 'int(11) NOT NULL DEFAULT 0', 'origin' => "varchar(30) NOT NULL DEFAULT ''"],
             '#__uddeim_spam' => ['reason' => "varchar(100) NOT NULL DEFAULT ''", 'status' => 'tinyint unsigned NOT NULL DEFAULT 0', 'changed' => 'int unsigned NOT NULL DEFAULT 0', 'changedby' => 'int unsigned NOT NULL DEFAULT 0', 'signals' => 'tinyint unsigned NOT NULL DEFAULT 0'],
-            '#__uddeim_emn' => ['forumnotices' => 'int(1) NOT NULL DEFAULT 1', 'forumnoticesoff' => "varchar(255) NOT NULL DEFAULT ''", 'sentday' => 'int(11) NOT NULL DEFAULT 0', 'daycount' => 'int(11) NOT NULL DEFAULT 0'],
+            '#__uddeim_emn' => ['forumnotices' => 'int(1) NOT NULL DEFAULT 1', 'forumnoticesoff' => "varchar(255) NOT NULL DEFAULT ''", 'showoverview' => 'int(1) NOT NULL DEFAULT 1', 'sentday' => 'int(11) NOT NULL DEFAULT 0', 'daycount' => 'int(11) NOT NULL DEFAULT 0', 'mailboxlimit' => 'int(11) NULL DEFAULT NULL'],
         ];
         foreach ($columns as $table => $names) {
             $present = $db->getTableColumns($table);
@@ -472,7 +472,6 @@ function uddeIM_com_install(ConfigInstallStorage $storage) {
 
     $suser = Factory::getApplication()->getIdentity()?->id ?? ''; 
 	$config->hideusers = (string)$suser;
-	$config->pubhideusers = (string)$suser;
 	$config->attachmentgroups = '';
 	$config->recaptchaprv = '';
 	$config->recaptchapub = '';
@@ -551,21 +550,18 @@ function uddeIM_com_install(ConfigInstallStorage $storage) {
 	$config->showgroups = 0;
 	$config->mailsystem = 1;
 	$config->maxrecipients = 10;
-	$config->usecaptcha = 0;
+	$config->usecaptcha = 1;
 	$config->captchalen = 4;
 	$config->pubfrontend = 0;
 	$config->pubfrontenddefault = 0;
-	$config->pubmodeshowallusers = 1;
 	$config->hideallusers = 0;
-	$config->pubhideallusers = 0;
 	$config->unblockCBconnections = 1;
 	$config->CBgallery = 0;
 	$config->enablelists = 0;
 	$config->maxonlists = 100;
 	$config->timedelay = 10;
-	$config->pubrealnames = 0;
 	$config->pubreplies = 0;
-	$config->pubemail = 0;
+	$config->pubemail = 1;
 	$config->pubtimedelay = 30;
 	$config->pubmaxperhour = 10;
 	$config->trashrestriction = 0;
@@ -574,8 +570,6 @@ function uddeIM_com_install(ConfigInstallStorage $storage) {
 	$config->overwriteitemid = 0;
 	$config->useitemid = 0;
 	$config->timezone = 0;
-	$config->pubsearchinstring = 1;
-	$config->pubuseautocomplete = 0;
     $config->searchinstring = 1;
     $config->useautocomplete = 0;
 	$config->autocompleter = 1;
@@ -609,6 +603,7 @@ function uddeIM_com_install(ConfigInstallStorage $storage) {
 	$config->fileadminignitiononly = 1;
 	$config->showlistattachment = 1;
 	$config->showmenucount = 0;
+	$config->showoverview = 0;
 	$config->encodeheader = 0;
 	$config->enablesort = 0;
 	$config->enablesearch = 1;
@@ -621,6 +616,7 @@ function uddeIM_com_install(ConfigInstallStorage $storage) {
 	$config->addccline = 0;
 	$config->modnewusers = 0;
 	$config->showheldtext = 1;
+	$config->downloadcheck = 0;
 	$config->modpubusers = 0;
 	$config->restrictcon = 0;
 	$config->restrictrem = 0;
@@ -630,7 +626,7 @@ function uddeIM_com_install(ConfigInstallStorage $storage) {
 	$config->postboxfull = 0;
 	$config->postboxavatars = 0;
 	$config->replytext = 1;
-	$config->apiread = 0;
+	$config->apiread = 1;
     $config->saveconfigdb = 0;
 	// temporary variables
 	$config->flags = 0;
@@ -683,7 +679,6 @@ function uddeIM_com_install(ConfigInstallStorage $storage) {
 			if (isset($ueConfig['name_format'])) {
 				if ($ueConfig['name_format']=='1') {
 					$config->realnames=1;
-					$config->pubrealnames=1;
 				}
 			}
 		}
@@ -701,7 +696,6 @@ function uddeIM_com_install(ConfigInstallStorage $storage) {
 			if (isset($ueConfig['name_format'])) {
 				if ($ueConfig['name_format']=='1') {
 					$config->realnames=1;
-					$config->pubrealnames=1;
 				}
 			}
 		}

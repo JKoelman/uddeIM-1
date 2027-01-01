@@ -228,9 +228,11 @@ function uddeIMimageOverride(string $file): string {
     return $urls[$file];
 }
 
-/** Address of an icon, from the Joomla template or else from the uddeIM style. */
+/** Address of an icon, from the Joomla template or else from the uddeIM style. The style "default" has the icons that another style does not have. */
 function uddeIMimageUrl(string $file, $config): string {
-    return uddeIMimageOverride($file) ?: uddeIMgetPath('live_site').'/components/com_uddeim/templates/'.$config->templatedir.'/images/'.$file;
+    $style = is_file(uddeIMgetPath('user').'/templates/'.$config->templatedir.'/images/'.$file) ? $config->templatedir : 'default';
+
+    return uddeIMimageOverride($file) ?: uddeIMgetPath('live_site').'/components/com_uddeim/templates/'.$style.'/images/'.$file;
 }
 
 function uddeIMstartFrontendOutput(\Joomla\Input\Input $input, $config, $versionstring): bool {
@@ -277,7 +279,7 @@ function uddeIMtokenTasks() {
     return array(
         'save', 'savesysgm', 'publicsave',
         'delete', 'muldelete', 'deletefromoutbox', 'outboxmuldelete', 'recall', 'restore',
-        'archivemessage', 'unarchive', 'archivetrash', 'archivedownload',
+        'archivemessage', 'unarchive', 'archivetrash', 'archivedownload', 'download',
         'markread', 'markunread', 'flag', 'unflag',
         'blockuser', 'unblockuser', 'reportspam', 'unreportspam',
         'mulpostboxdelete', 'postboxdeleteinbox', 'postboxdeleteoutbox', 'deletealluser', 'muldeletealluser',
@@ -420,6 +422,47 @@ function uddeIMinputString(\Joomla\Input\Input $input, string $name, $default = 
     return is_string($value) ? trim($value) : $value;
 }
 
+/** The names of HTML tags, also of old ones and of the main tags of SVG and MathML. */
+const UDDEIM_HTML_TAGS = ' a abbr acronym address animate applet area article aside audio b base basefont bdi bdo bgsound big blink blockquote body br'
+    . ' button canvas caption center circle cite code col colgroup data datalist dd defs del desc details dfn dialog dir div dl dt ellipse em embed'
+    . ' fencedframe fieldset figcaption figure filter font footer foreignobject form frame frameset g h1 h2 h3 h4 h5 h6 head header hgroup hr html'
+    . ' i iframe image img input ins isindex kbd keygen label layer legend li line link listing main map mark marquee math menu menuitem meta meter'
+    . ' nav nobr noembed noframes noscript object ol optgroup option output p param path picture plaintext polygon polyline portal pre progress q'
+    . ' rb rect rp rt rtc ruby s samp script search section select selectedcontent set slot small source spacer span strike strong style sub summary'
+    . ' sup svg symbol table tbody td template text textarea textpath tfoot th thead time title tr track tspan tt u ul use var video wbr xml xmp ';
+
+/**
+ * Remove the "<" and ">" around text that is not HTML, such as <jan@example.com> or <name>, and a "<" without a ">".
+ *
+ * Otherwise the filter removes the text too. Always run the filter after this: it decides what is safe, not this function.
+ */
+function uddeIMunwrapText(string $text): string {
+    $text = preg_replace_callback('/<([^<>]+)>/', static function (array $match): string {
+        $inner = $match[1];
+
+        // uddeIMkeepLessThan() keeps these, and the filter knows comments, closing tags and the like.
+        if (preg_match('~\A[\s0-9=\-/!?]~', $inner)) {
+            return $match[0];
+        }
+
+        if (preg_match('~\A(?:(?:https?|ftp)://|mailto:|tel:)\S+\z~i', $inner)) {
+            return $inner;
+        }
+
+        // Attributes, or a name with a namespace as in text from Word.
+        $isTag = str_contains($inner, '=') || preg_match('/\A[^\s:]*:\S/', $inner)
+            || str_contains(UDDEIM_HTML_TAGS, ' ' . strtolower(substr($inner, 0, strcspn($inner, " \t\r\n\f\v\0/"))) . ' ');
+
+        return $isTag ? $match[0] : $inner;
+    }, $text) ?? $text;
+
+    // The filter removes everything after a "<" that has no ">".
+    $end = strrpos($text, '>');
+    $end = $end === false ? 0 : $end + 1;
+
+    return substr($text, 0, $end) . preg_replace('/<(?![\s0-9=\-]|\z)/', '', substr($text, $end));
+}
+
 /**
  * Run a text filter, but keep every "<" that cannot start an HTML tag.
  *
@@ -428,6 +471,7 @@ function uddeIMinputString(\Joomla\Input\Input $input, string $name, $default = 
  * never starts that way, so later steps that remove BB codes or slashes cannot create one.
  */
 function uddeIMkeepLessThan(string $text, callable $filter): string {
+    $text   = uddeIMunwrapText($text);
     $marker = 'lt' . bin2hex(random_bytes(8));
     $text   = preg_replace('/<(?=[\s0-9=\-]|\z)/', $marker, $text) ?? $text;
     return str_replace($marker, '<', $filter($text));
@@ -451,6 +495,12 @@ function uddeIMcleanText(string $text): string {
 function uddeIMinputMessage(\Joomla\Input\Input $input, string $name, string $default = ''): string {
     $value = $input->get($name, $default, 'raw');
     return is_string($value) ? uddeIMcleanText($value) : $default;
+}
+
+/** The words that a user selected on a page, exactly as sent. MessageReference compares them with the page and cleans them. */
+function uddeIMinputQuote(\Joomla\Input\Input $input): string {
+    $value = $input->get('quote', '', 'raw');
+    return is_string($value) ? $value : '';
 }
 
 /**

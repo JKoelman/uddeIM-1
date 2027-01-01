@@ -31,6 +31,7 @@ use Joomla\Registry\Registry;
 use Joomla\Utilities\IpHelper;
 use Kunena\Forum\Libraries\Access\KunenaAccess;
 use Kunena\Forum\Libraries\User\KunenaUserHelper;
+use Uddeim\Component\Uddeim\Administrator\Helper\Actions;
 use Uddeim\Component\Uddeim\Administrator\Helper\GroupRules;
 use Uddeim\Component\Uddeim\Administrator\Helper\Reports;
 use Uddeim\Component\Uddeim\Site\Service\Fault;
@@ -137,6 +138,8 @@ function uddeIMsaveAutoresponderEMN($myself, $item_id, $autorespondertext, $auto
 		$autorespondertext = uddeIM_utf8_substr($config->languagecharset, $autorespondertext, 0, $config->maxlength);
 	if (!uddeIMexistsEMN($myself))
 		uddeIMinsertEMNdefaults($myself, $config);
+	if (uddeIMgetEMNautoresponder($myself) != $valueautoresponder)
+		Actions::tell($valueautoresponder ? 'responder.on' : 'responder.off', [], [], (int)$myself);
 	uddeIMupdateEMNautoresponder($myself, $valueautoresponder);
 	if ($valueautoresponder)
 		uddeIMupdateEMNautorespondertext($myself, $autorespondertext);
@@ -155,13 +158,19 @@ function uddeIMsaveAutoforwardEMN($myself, $item_id, $autoforwardid, $autoforwar
 	if (!uddeIMexistsEMN($myself))
 		uddeIMinsertEMNdefaults($myself, $config);
 
+	$was = uddeIMgetEMNautoforward($myself) ? uddeIMgetEMNautoforwardid($myself) : 0;
 	uddeIMupdateEMNautoforward($myself, $valueautoforward);
 	if ($valueautoforward)
 		uddeIMupdateEMNautoforwardid($myself, $autoforwardid);
+	if ($valueautoforward && $was != $autoforwardid)
+		Actions::tell('forward.on', [$autoforwardid], [], (int)$myself);
+	elseif (!$valueautoforward && $was)
+		Actions::tell('forward.off', [], [], (int)$myself);
 	uddeJSEFredirect("index.php?option=com_uddeim&task=settings&Itemid=".$item_id."&part=forward", Text::_('COM_UDDEIM_SETTINGS_SAVED'));
 }
 
-function uddeIMsaveUserEMN ($myself, $item_id, $popupcheck, $publiccheck, $config) {
+// $overviewcheck: 1 or 0, or -1 when the page did not ask, for example in an older override of the template
+function uddeIMsaveUserEMN ($myself, $item_id, $popupcheck, $publiccheck, $config, int $overviewcheck = -1) {
 	// $popupcheck and $publiccheck contain "on"
 	$valuepopup = 0;
 	if ($popupcheck)
@@ -174,6 +183,8 @@ function uddeIMsaveUserEMN ($myself, $item_id, $popupcheck, $publiccheck, $confi
 		uddeIMinsertEMNdefaults($myself, $config);
 	uddeIMupdateEMNpopup($myself, $valuepopup);
 	uddeIMupdateEMNpublic($myself, $valuepublic);
+	if ($config->showoverview && $overviewcheck >= 0)
+		uddeIMupdateEMNshowoverview($myself, $overviewcheck ? 1 : 0);
 
 	uddeJSEFredirect("index.php?option=com_uddeim&task=settings&Itemid=".$item_id."&part=options", Text::_('COM_UDDEIM_SETTINGS_SAVED'));
 }
@@ -299,7 +310,7 @@ function uddeIMcheckCAPTCHA($my_gid, $config) {
 
 			// A code can be used once, also when the answer is wrong. The form loads a new image.
 			$session->set('security_code', null);
-			if ($securityCode === '' || $securityCode !== $submittedCode) {
+			if ($securityCode === '' || strtolower($securityCode) !== $submittedCode) {
 				return false;
 			}
 		} 
@@ -506,16 +517,25 @@ function uddeIMisRecipientBlockedPublic($toid, $config) {
 }
 
 /**
+ * Does this user exist, and may and does the user want to get messages from guests?
+ *
+ * @param bool $isAssigned an administrator chose the user for a contact form, then the choice of the user does not count
+ */
+function uddeIMcanGetGuestMessages(int $userid, $config, bool $isAssigned = false): bool {
+	return uddeIMgetUserExists($userid) && !uddeIMgetUserBlock($userid) && !uddeIMisRecipientBlockedPublic($userid, $config)
+		&& ($isAssigned || (uddeIMexistsEMN($userid) ? uddeIMgetEMNpublic($userid) : $config->pubfrontenddefault));
+}
+
+/**
  * May an automatically forwarded copy go to this user? The user must be allowed to get messages from the sender.
  *
  * @param int $fromid sender, 0 for a guest
  */
 function uddeIMcanForward(int $toid, int $fromid, $config): bool {
+	if (!$fromid)
+		return uddeIMcanGetGuestMessages($toid, $config);
 	if (!uddeIMgetUserExists($toid) || uddeIMgetUserBlock($toid))
 		return false;
-	if (!$fromid)
-		return !uddeIMisRecipientBlockedPublic($toid, $config)
-			&& (uddeIMexistsEMN($toid) ? uddeIMgetEMNpublic($toid) : $config->pubfrontenddefault);
 	if ($config->blocksystem && uddeIMcheckBlockerBlocked($toid, $fromid))
 		return false;
 	return !uddeIMisReggedOnly(uddeIMgetGID($fromid), $config) || !uddeIMisRecipientBlockedReg($fromid, $toid, $config);
@@ -1090,6 +1110,7 @@ function uddeIMreminderDispatch($item_id, $config, int $max = 25) {
 /** The text of a message for an e-mail, which is plain text: without BB codes, a link keeps its address. */
 function uddeIMgetPlainMailText(string $text): string {
 	require_once(uddeIMgetPath('user').'/bbparser.php');
+	$text = \Uddeim\Component\Uddeim\Site\Service\MessageReference::quoteToPlainText($text);
 	// An e-mail needs the full address of a page of this site.
 	$text = preg_replace('/\A\[topurl=(?=index\.php\?)/', '[topurl='.\Joomla\CMS\Uri\Uri::root(), $text);
 	$text = preg_replace('/\[(top|)url=([^\]]*)\](.*?)\[\/\1url\]/si', '$3 ($2)', $text);
@@ -1297,50 +1318,37 @@ function uddeIMjsString($value) {
  * Names for the suggestions while typing: at most 20 that contain, or start with, the typed text.
  * Hidden users and members of blocked groups are left out.
  *
- * @param int $myself id of the user, 0 for a guest
+ * @param int $myself id of the user. Guests get no names.
  */
 function uddeIMcompleteUserName($myself, $config, string $term): array {
+	if (!$myself)
+		return [];
+
 	$db = uddeIMgetDatabase();
-	$inside = $myself ? $config->searchinstring : $config->pubsearchinstring;
+	$my_gid = $config->usergid;
 	// The "light" script is case sensitive.
 	$like = ($config->autocompleter==2 ? " COLLATE utf8mb4_bin" : "")
-		." LIKE ".$db->quote(($inside ? '%' : '').addcslashes($term, '\\%_').'%');
+		." LIKE ".$db->quote(($config->searchinstring ? '%' : '').addcslashes($term, '\\%_').'%');
+	$name = uddeIMrecipientNameSQL('u', $config);
+	$where = " AND ".$name.$like;
 
-	if ($myself) {
-		$my_gid = $config->usergid;
-		$name = uddeIMrecipientNameSQL('u', $config);
-		$where = " AND ".$name.$like;
+	// Looking for users with the same name is slow, so first leave out the users who cannot match.
+	if ($config->realnames)
+		$where = " AND CONCAT(u.name, ' (', u.username, ')')".$like.$where;
 
-		// Looking for users with the same name is slow, so first leave out the users who cannot match.
-		if ($config->realnames)
-			$where = " AND CONCAT(u.name, ' (', u.username, ')')".$like.$where;
+	if ($config->hideusers && !uddeIMisAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config))
+		$where .= " AND u.id NOT IN (".uddeIMquoteSmart($config->hideusers).")";
 
-		if ($config->hideusers && !uddeIMisAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config))
-			$where .= " AND u.id NOT IN (".uddeIMquoteSmart($config->hideusers).")";
+	if ($config->blockgroups && uddeIMisReggedOnly($my_gid, $config))
+		$where .= " AND NOT EXISTS (SELECT 1 FROM `#__user_usergroup_map` AS x WHERE x.user_id=u.id AND x.group_id IN (".uddeIMquoteSmart($config->blockgroups)."))";
 
-		if ($config->blockgroups && uddeIMisReggedOnly($my_gid, $config))
-			$where .= " AND NOT EXISTS (SELECT 1 FROM `#__user_usergroup_map` AS x WHERE x.user_id=u.id AND x.group_id IN (".uddeIMquoteSmart($config->blockgroups)."))";
+	$rule = (new GroupRules($config, (int)$myself, $my_gid))->condition('u.id');
+	if ($rule)
+		$where .= " AND ".$rule;
 
-		$rule = (new GroupRules($config, (int)$myself, $my_gid))->condition('u.id');
-		if ($rule)
-			$where .= " AND ".$rule;
-
-		$sql = "SELECT DISTINCT u.id, ".$name." AS displayname FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id)
-				INNER JOIN `#__usergroups` AS g ON um.group_id=g.id
-				WHERE u.block=0 AND u.id<>".(int)$myself.$where." ORDER BY displayname";
-	} else {
-		$name = "a.".$db->quoteName($config->pubrealnames ? 'name' : 'username');
-		$where = " AND ".$name.$like;
-
-		if ($config->pubhideusers)
-			$where .= " AND a.id NOT IN (".uddeIMquoteSmart($config->pubhideusers).")";
-
-		if ($config->pubblockgroups)
-			$where .= uddeIMpublicGroupExclusion($config->pubblockgroups);
-
-		$sql = "SELECT a.id, ".$name." AS displayname FROM `#__users` AS a LEFT JOIN `#__uddeim_emn` AS b ON a.id=b.userid
-				WHERE COALESCE(b.public, ".(int)$config->pubfrontenddefault.")=1 AND a.block=0".$where." ORDER BY displayname";
-	}
+	$sql = "SELECT DISTINCT u.id, ".$name." AS displayname FROM (`#__users` AS u INNER JOIN `#__user_usergroup_map` AS um ON u.id=um.user_id)
+			INNER JOIN `#__usergroups` AS g ON um.group_id=g.id
+			WHERE u.block=0 AND u.id<>".(int)$myself.$where." ORDER BY displayname";
 
 	$db->setQuery($sql, 0, 20);
 	return array_column($db->loadAssocList(), 'displayname');
@@ -1780,6 +1788,9 @@ function uddeIMgetReCaptchaLang(): string {
 function uddeIMprintCaptcha($config, $dwf_errorcode = 0) {
 	// CAPTCHA
 	if ($config->captchatype==0) {			
+		// The code is in the session of one guest.
+		\Uddeim\Component\Uddeim\Site\Service\PageCache::exclude();
+		\Uddeim\Component\Uddeim\Site\Service\CaptchaImage::prepare(Factory::getApplication()->getSession(), (int) $config->captchalen);
 		$errorstyle= $dwf_errorcode==7 ? 'style="border: 2px solid #c52827;height:30px;" ' : 'style="height:30px;"';
 		$captchaUrl = json_encode(Uri::root(true) . '/index.php?option=com_uddeim&task=captcha.image&format=raw', JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 		
@@ -1787,18 +1798,20 @@ function uddeIMprintCaptcha($config, $dwf_errorcode = 0) {
 		echo "<label for='security_code'>"._UDDEIM_SECURITYCODE." </label>&nbsp;
    				<input id='security_code' name='security_code' type='text' ".$errorstyle." />&nbsp;";
 
-		echo "<img id='capimg' alt='' style='vertical-align:bottom;' src='' /> <i class='fas fa-lg fa-rotate' style='color:#777;' onclick='newcapimg()'></i><br />";
+		echo "<img id='capimg' alt='' style='vertical-align:bottom;' src='' /> <i class='fas fa-lg fa-rotate' style='color:#777;' onclick='newcapimg(true)'></i><br />";
 		
             		echo "<script type='text/javascript'>
     window.onload = newcapimg();
-    function newcapimg() {
-        fetch(" . $captchaUrl . ").then(response => response.text()).then(text => {document.getElementById('capimg').src='data:image/jpg;base64,' + text;}).catch(error => console.error(error));
+    function newcapimg(renew) {
+        fetch(" . $captchaUrl . " + (renew ? '&renew=1' : '')).then(response => response.text()).then(text => {document.getElementById('capimg').src='data:image/jpg;base64,' + text;}).catch(error => console.error(error));
     }
 </script>";
 		
 		echo "</div>";
 	} 
 	elseif ($config->captchatype==1) {
+		// The answer to the question is in the session of one guest.
+		\Uddeim\Component\Uddeim\Site\Service\PageCache::exclude();
 		echo "<div class='uddeim-captcha alert alert-link alert-light' style='display:inline-block;'>"._UDDEIM_SECURITYCODE."*&nbsp;&nbsp;";
 	        echo numericcaptcha($dwf_errorcode);
 		echo "</div>";

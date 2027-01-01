@@ -34,7 +34,7 @@ class UddeimConfigDefaults extends stdClass {
    * Migration values are fixed independently of future factory defaults.
    * Only historical import/update paths use this list, never normal reads.
    */
-  public const UPGRADE_DEFAULTS = ['allowemoji' => 0, 'oldcryptkeys' => '', 'apiread' => 0, 'enablesearch' => 1, 'attachmentfolder' => '', 'attachmentuploader' => 1, 'pubtimedelay' => 30, 'pubmaxperhour' => 10, 'reportreasons' => 'SPAM; INAPPROPRIATE; THREAT; OTHER', 'reportlifespan' => 30, 'noticelifespan' => 0, 'showheldtext' => 1, 'badwordshold' => 0, 'badwordswhole' => 0, 'holdlinks' => 0, 'holdsame' => 0, 'holdreports' => 0, 'mailhtml' => 0, 'mailcolour' => '#112855', 'mailback' => '#eef1f5', 'mailcorners' => 2, 'mailfont' => 'arial', 'maillogo' => 'site', 'mailtexts' => '', 'grouprules' => '', 'groupreplies' => 1];
+  public const UPGRADE_DEFAULTS = ['allowemoji' => 0, 'oldcryptkeys' => '', 'apiread' => 1, 'enablesearch' => 1, 'attachmentfolder' => '', 'attachmentuploader' => 1, 'pubtimedelay' => 30, 'pubmaxperhour' => 10, 'reportreasons' => 'SPAM; INAPPROPRIATE; THREAT; OTHER', 'reportlifespan' => 30, 'noticelifespan' => 0, 'showoverview' => 0, 'showheldtext' => 1, 'badwordshold' => 0, 'badwordswhole' => 0, 'holdlinks' => 0, 'holdsame' => 0, 'holdreports' => 0, 'mailhtml' => 0, 'mailcolour' => '#112855', 'mailback' => '#eef1f5', 'mailcorners' => 2, 'mailfont' => 'arial', 'maillogo' => 'site', 'mailtexts' => '', 'grouprules' => '', 'groupreplies' => 1, 'downloadcheck' => 0];
   /** Importable legacy formats, each with the settings it does not have yet.
    * uddeIM 5.3 to 5.5 wrote format 2.8, uddeIM 5.6.x wrote format 2.9.
    */
@@ -43,7 +43,8 @@ class UddeimConfigDefaults extends stdClass {
    * update removes them from the active row (with a snapshot) and historical
    * snapshots keep them unchanged.
    */
-  public const REMOVED_FIELDS = ['csrfprotection', 'showabout', 'showigoogle', 'charset', 'mailcharset', 'languagecharset'];
+  public const REMOVED_FIELDS = ['csrfprotection', 'showabout', 'showigoogle', 'charset', 'mailcharset', 'languagecharset',
+    'pubmodeshowallusers', 'pubhideallusers', 'pubhideusers', 'pubuseautocomplete', 'pubsearchinstring', 'pubrealnames'];
   /** The message keys that earlier versions of uddeIM used by default. */
   public const PACKAGED_KEYS = ['uddeIMcryptkey', 'uddeIMOpensslKey'];
 
@@ -163,7 +164,6 @@ class UddeimConfigDefaults extends stdClass {
   var $grouprules = '';
   var $groupreplies = 1;
   var $hideusers = '';
-  var $pubhideusers = '';
   var $attachmentgroups = '';
   var $recaptchaprv = '';
   var $recaptchapub = '';
@@ -208,6 +208,7 @@ class UddeimConfigDefaults extends stdClass {
   var $trashoriginal = 1;
   var $perpage = 8;
   var $enabledownload = 0;
+  var $downloadcheck = 0;
   var $inboxlimit = 0;
   var $showinboxlimit = 0;
   var $allowpopup = 0;
@@ -251,15 +252,12 @@ class UddeimConfigDefaults extends stdClass {
   var $captchalen = 4;
   var $pubfrontend = 0;
   var $pubfrontenddefault = 0;
-  var $pubmodeshowallusers = 1;
   var $hideallusers = 0;
-  var $pubhideallusers = 0;
   var $unblockCBconnections = 1;
   var $CBgallery = 0;
   var $enablelists = 0;
   var $maxonlists = 100;
   var $timedelay = 0;
-  var $pubrealnames = 0;
   var $pubreplies = 0;
   var $pubemail = 0;
   // limits for guests, 0 = no limit: seconds between two messages, and messages per hour
@@ -271,8 +269,6 @@ class UddeimConfigDefaults extends stdClass {
   var $overwriteitemid = 0;
   var $useitemid = 0;
   var $timezone = 0;
-  var $pubuseautocomplete = 0;
-  var $pubsearchinstring = 1;
   var $useautocomplete = 0;
   var $searchinstring = 1;
   var $autocompleter = 1;
@@ -314,6 +310,8 @@ class UddeimConfigDefaults extends stdClass {
   var $fileadminignitiononly = 1;
   var $showlistattachment = 1;
   var $showmenucount = 0;
+  // 1 = the menu of uddeIM has the page "My overview"
+  var $showoverview = 0;
   var $encodeheader = 0;
   var $enablesort = 0;
   var $enablesearch = 1;
@@ -337,7 +335,7 @@ class UddeimConfigDefaults extends stdClass {
   var $postboxavatars = 0;
   var $replytext = 0;
   // may other extensions read messages with the API: 0 = no, 1 = of the logged in user, 2 = of all users
-  var $apiread = 0;
+  var $apiread = 1;
   var $saveconfigdb = 0;
   // temporary variables
   var $flags = 0;

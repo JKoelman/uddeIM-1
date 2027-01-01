@@ -6,7 +6,10 @@ A chat window on every page of the site for users who are logged in. It shows th
 
 1. Install or update uddeIM. The plugin needs uddeIM 6.0 or later.
 2. Install the plugin and enable "uddeIM Chat".
-3. In the settings of uddeIM, set **Integration > Other extensions may read messages** to **Only of the logged in user**. Without this setting there is no window.
+
+The window needs the setting **Integration > Other extensions may read messages** of uddeIM. It is on **Only of the logged in user** by default. With **No** there is no window.
+
+New versions appear in **System > Update > Extensions**, apart from uddeIM itself. Update both.
 
 With the field "Access" of the plugin you choose which users have the window.
 

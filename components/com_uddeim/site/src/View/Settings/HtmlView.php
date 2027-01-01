@@ -6,6 +6,8 @@ namespace Uddeim\Component\Uddeim\Site\View\Settings;
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
+use Uddeim\Component\Uddeim\Site\Service\MessageExport;
 use Uddeim\Component\Uddeim\Site\View\MailboxHtmlView;
 
 /** The settings of the user. A part is null when the user cannot use it, its template is not shown then. */
@@ -26,8 +28,11 @@ class HtmlView extends MailboxHtmlView
     /** @var object|null notices of the forum in the inbox: active, kinds (kind => label and active, empty without a choice) and email (null when Kunena does not ask) */
     public $forumNotices;
 
-    /** @var object|null other options: popup, showPopup, public and showPublic. A hidden option keeps its value. */
+    /** @var object|null other options: popup, showPopup, public, showPublic, overview and showOverview. A hidden option keeps its value. */
     public $options;
+
+    /** @var object|null download of the messages: boxes and formats (value => label) */
+    public $download;
 
     /** @var string address of the RSS feed, empty when it is not available */
     public $feedUrl = '';
@@ -83,6 +88,19 @@ class HtmlView extends MailboxHtmlView
                 'showPopup'  => (bool) $config->allowpopup,
                 'public'     => (int) \uddeIMgetEMNpublic($this->userId),
                 'showPublic' => $this->canReceivePublic(),
+                'overview'     => \uddeIMgetEMNshowoverview($this->userId),
+                'showOverview' => (bool) $config->showoverview,
+            ];
+        }
+        if ($config->enabledownload) {
+            $boxes = MessageExport::BOXES;
+
+            if (!$config->allowarchive) {
+                unset($boxes['archive']);
+            }
+            $this->download = (object) [
+                'boxes'   => array_map([Text::class, '_'], $boxes),
+                'formats' => array_map([Text::class, '_'], MessageExport::FORMATS),
             ];
         }
         if ($this->isOpen($config->enablerss)) {

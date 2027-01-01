@@ -6,6 +6,7 @@ namespace Uddeim\Component\Uddeim\Site\View;
 defined('_JEXEC') or die;
 
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
+use Uddeim\Component\Uddeim\Administrator\Helper\MailboxLimit;
 use Uddeim\Component\Uddeim\Site\Service\MessageOrigin;
 use Uddeim\Component\Uddeim\Site\Service\OnlineStatus;
 
@@ -93,14 +94,15 @@ abstract class MailboxHtmlView extends BaseHtmlView
     protected function describeFullMailbox(): string
     {
         $config = $this->config;
+        $limit  = $config->inboxlimit ? MailboxLimit::get((int) $this->userId, $config, $config->usergid) : null;
 
-        if (!$config->inboxlimit || $this->isAdministrator()) {
+        if ($limit === null) {
             return '';
         }
 
         $stored = \uddeIMgetLimitCount($this->userId, $config);
 
-        return $stored <= $config->maxarchive ? '' : _UDDEIM_INBOX_LIMIT_1 . ' ' . $stored . ' '
+        return $stored <= $limit ? '' : _UDDEIM_INBOX_LIMIT_1 . ' ' . $stored . ' '
             . ($stored == 1 ? _UDDEIM_INBOX_LIMIT_2_SINGULAR : _UDDEIM_INBOX_LIMIT_2) . ' '
             . ($config->allowarchive ? _UDDEIM_ARC_UNIVERSE_BOTH : _UDDEIM_ARC_UNIVERSE_INBOX);
     }
@@ -155,10 +157,10 @@ abstract class MailboxHtmlView extends BaseHtmlView
         return $this->config->pubfrontend && !\uddeIMisRecipientBlockedPublic($this->userId, $this->config);
     }
 
-    /** The user has options for pop-ups or messages from guests. */
+    /** The user has options for pop-ups, the page "My overview" or messages from guests. */
     protected function hasOptions(): bool
     {
-        return $this->config->allowpopup || $this->canReceivePublic();
+        return $this->config->allowpopup || $this->config->showoverview || $this->canReceivePublic();
     }
 
     protected function escapeText($text): string

@@ -321,6 +321,14 @@
       "1"
     ]
   },
+  "downloadcheck": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1",
+      "2"
+    ]
+  },
   "emailtrafficenabled": {
     "kind": "choice",
     "values": [
@@ -643,50 +651,11 @@
     ],
     "requires": "pfrontend"
   },
-  "pubhideallusers": {
-    "kind": "choice",
-    "values": [
-      "0",
-      "1",
-      "2",
-      "3"
-    ],
-    "requires": "pfrontend"
-  },
-  "pubhideusers": {
-    "kind": "idlist",
-    "requires": "pfrontend"
-  },
   "pubmaxperhour": {
     "kind": "integer",
     "min": 0
   },
-  "pubmodeshowallusers": {
-    "kind": "choice",
-    "values": [
-      "0",
-      "1",
-      "2"
-    ],
-    "requires": "pfrontend"
-  },
-  "pubrealnames": {
-    "kind": "choice",
-    "values": [
-      "0",
-      "1"
-    ],
-    "requires": "pfrontend"
-  },
   "pubreplies": {
-    "kind": "choice",
-    "values": [
-      "0",
-      "1"
-    ],
-    "requires": "pfrontend"
-  },
-  "pubsearchinstring": {
     "kind": "choice",
     "values": [
       "0",
@@ -698,14 +667,6 @@
     "kind": "integer",
     "min": 0,
     "max": 3600
-  },
-  "pubuseautocomplete": {
-    "kind": "choice",
-    "values": [
-      "0",
-      "1"
-    ],
-    "requires": "pfrontend"
   },
   "realnames": {
     "kind": "choice",
@@ -829,6 +790,13 @@
     ]
   },
   "showmenucount": {
+    "kind": "choice",
+    "values": [
+      "0",
+      "1"
+    ]
+  },
+  "showoverview": {
     "kind": "choice",
     "values": [
       "0",

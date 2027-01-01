@@ -2,7 +2,7 @@
 
 ![uddeIM logo](components/com_uddeim/site/templates/images/uddeim_logo.png)
 
-<a href="docs/screenshots/README.md"><img src="docs/screenshots/inbox.png" alt="The uddeIM inbox on a Joomla site" width="300" align="right"></a>
+<a href="docs/screenshots/README.md"><img src="docs/screenshots/modern-message.png" alt="The uddeIM inbox on a Joomla site, with the list of messages next to the open message" width="300" align="right"></a>
 
 uddeIM (udde Instant Messages) is a private messaging extension for the Joomla content management system. It allows users to exchange messages directly within a website and offers optional modules and integrations with Community Builder, the Kunena forum and the event calendar JEM.
 
@@ -10,15 +10,35 @@ uddeIM (udde Instant Messages) is a private messaging extension for the Joomla c
 
 ## Features
 
-- Send, receive, reply to and manage private messages.
-- Inbox, outbox and trash, with optional message archiving.
-- Search in the text and names of your own messages.
-- User blocking and configurable messaging options.
-- Optional email and on-site notifications, attachments and additional templates.
-- Optional modules.
-- Integrations with Community Builder, the Kunena forum and the event calendar JEM.
+For users:
 
-Available features depend on the installed extensions, their versions and the site configuration.
+- Send, receive, reply to and forward private messages, with formatting, emoji and optional attachments.
+- Inbox, outbox and trash, with an optional archive, or conversations per user.
+- Search in the text and names of your own messages, and [download them](README/FAQ.md#can-users-download-their-messages) as a file.
+- Contact lists, blocking users, an autoresponder and automatic forwarding.
+- Notices of new messages by e-mail, in a module or as a pop-up.
+- [My overview](README/FAQ.md#how-do-i-show-users-what-is-new-for-them): one page with everything that is new, also from Kunena and Community Builder.
+
+For visitors, if the administrator allows it:
+
+- A [contact form](README/FAQ.md#can-i-make-a-contact-form-with-uddeim) as a menu item, or a link to write to one user. Visitors never see a list of users.
+
+For administrators:
+
+- [Rules per user group](README/FAQ.md#how-do-i-decide-who-may-write-to-whom-and-how-often): who may write to whom, and how many messages per day.
+- Protection against spam: a captcha, limits, a badwords filter, reports by users, and approval of new or [suspicious messages](README/FAQ.md#can-uddeim-hold-suspicious-messages).
+- [Encrypted storage](README/FAQ.md#which-encryption-should-i-choose) of messages in the database, with a key file on the server or a password per message. This is not end-to-end encryption.
+- E-mails with your own [look and texts](README/FAQ.md#how-do-i-change-the-look-of-the-e-mails).
+- Statistics, automatic clean-up, and tools to check and repair the database.
+- Takes part in the [privacy requests](README/FAQ.md#a-user-asks-for-a-copy-or-the-removal-of-personal-data-what-can-i-do) and the [action log](README/FAQ.md#can-i-see-what-administrators-and-users-did) of Joomla.
+
+With other extensions:
+
+- Integrations with [Community Builder](#community-builder-integration), the [Kunena forum](#kunena-integration) and the event calendar [JEM](#jem-integration).
+- [Add-ons](#add-ons) for more extensions, and a chat window.
+- An [API](DEVELOPER/API.md) and events for developers.
+
+Many of these functions are optional and off by default. This list describes the next release, which is still in development; uddeIM 5.6.3 does not have all of them.
 
 ## Requirements and compatibility
 
@@ -52,7 +72,7 @@ The modules and plugins in the package are off after a new installation, except 
 
 Back up your website and database before updating. Review the release notes and test the update on a staging site where possible. Update the existing component rather than uninstalling it as a routine upgrade step.
 
-The component declares a Joomla update site. The archive offered for 5.6.3 is marked unzip-first and cannot be installed by Joomla itself. From the next release on, update uddeIM with its modules and plugins in **System > Update > Extensions**. The Community Builder plugins are updated separately. Verify your configuration, message history and enabled integrations afterwards.
+The component declares a Joomla update site. The archive offered for 5.6.3 is marked unzip-first and cannot be installed by Joomla itself. From the next release on, update uddeIM with its modules and plugins in **System > Update > Extensions**. uddeIM Chat and the add-ons for other extensions are there on their own lines. Joomla does not manage the Community Builder plugins: install the new versions in the plugin management of Community Builder. uddeIM shows a warning in the administrator when they are older than uddeIM. Verify your configuration, message history and enabled integrations afterwards.
 
 **Updating to uddeIM 5.6.x resets the settings to their defaults.** The previous settings are saved as `administrator/components/com_uddeim/config.class_bak.php`. Note your settings before updating, in particular your own message key: messages stored with it cannot be read without it.
 
@@ -81,6 +101,7 @@ These modules and plugins are part of `pkg_uddeim_<version>.zip`. They are also 
 | `plug_uddeim_contentlink_j50.zip` | Links and buttons in content to write a message to a user, without leaving the page. Also for contacts of Joomla, and for events, see [JEM integration](#jem-integration). Optionally a notice for the author when an article is published |
 | `plug_uddeim_kunena_j50.zip` | Private messages in the Kunena forum, see [Kunena integration](#kunena-integration) |
 | `plug_uddeim_privacy_j50.zip` | Adds the messages and settings of a user to the privacy requests of Joomla (export and removal), see the [FAQ](README/FAQ.md#a-user-asks-for-a-copy-or-the-removal-of-personal-data-what-can-i-do) |
+| `plug_uddeim_actionlog_j50.zip` | Writes what administrators and users do in uddeIM to the action log of Joomla, see the [FAQ](README/FAQ.md#can-i-see-what-administrators-and-users-did) |
 | `plug_uddeim_hooks_j50.zip` | Legacy: only for older extensions that use the hooks of uddeIM |
 | `plug_uddeim_user_j50.zip` | Removes the uddeIM data of a user when the Joomla account is deleted. Optionally sends new users a [welcome message](README/FAQ.md#does-uddeim-send-a-welcome-message-to-new-users) |
 | `plug_uddeim_task_j50.zip` | Joomla scheduled tasks that clean up messages and attachments and send the reminder e-mails |
@@ -117,6 +138,7 @@ uddeIM works together with the [Kunena](https://www.kunena.org) forum. Enable th
 | Links in topics and profiles to send a private message, a link to the uddeIM inbox and the number of unread messages | Plugin "uddeIM Kunena" |
 | Short form for the message in the forum page, in a window, or a link to the full form | Plugin "uddeIM Kunena" > "When a user clicks a private message link" |
 | With the button "Private message" below a post, the message starts with the title of the topic, as a link to the post | Enable the plugin "System - uddeIM Modern for Kunena". The sender can switch the link off in the form |
+| Quote from the post in the private message | Select the words in the post, then click the button "Private message" |
 | Kunena 7.1 and 8: notices of the forum in the uddeIM inbox, such as a mention, a thank you or a reply in a topic that the user subscribed to | Plugin "uddeIM Kunena" > "Forum notices in the inbox". Users can switch them off or choose the kinds in their own settings |
 | A choice above the inbox: all messages, private messages or notices of the forum | Always there while the notices are on |
 | Outside the forum, the inbox opens without the notices, and they do not count as unread messages there | Plugin "uddeIM Kunena" > "Hide outside the forum" (off by default) |
@@ -132,7 +154,7 @@ The plugin shows no link for a disabled or deleted account, and none for a user 
 
 **The mailbox of Kunena 8:** Kunena 8 has a mailbox of its own, the plugin "Kunena - Inbox", which is off by default. Leave it off when you use uddeIM. Otherwise users have two mailboxes, and messages in one do not appear in the other.
 
-Tested with Kunena 6.4.18 on Joomla 5, with Kunena 7.1.2 and 7.1.3 on Joomla 5 and 6, and with Kunena 8.0 RC1 on Joomla 6. Kunena 8 needs Joomla 6.2.2 or later.
+Tested with Kunena 6.4.18 on Joomla 5, with Kunena 7.1.2 to 7.1.4 on Joomla 5 and 6, and with Kunena 8.0 RC1 and RC2 on Joomla 6. Kunena 8 needs Joomla 6.2.2 or later.
 
 **uddeIM inside the forum (in development):** the system plugin [`plg_system_uddeimmodern`](integrations/kunena7/README.md) shows the pages of uddeIM inside the forum, with an Inbox item in the forum menu and a message button below each post. The module [`mod_uddeimmodern`](integrations/kunena7-module/README.md) shows a link to the inbox with the number of unread messages, also outside the forum. Both are part of the package and work with every uddeIM template: in the forum, uddeIM always uses its template `modern`. An option gives the messages the colours of the forum (the default) or the normal look of `modern`.
 
@@ -176,7 +198,7 @@ See [what each add-on adds, with screenshots](docs/add-ons.md).
 
 ## Templates
 
-uddeIM supports message interface templates. The core component includes a templates directory. Its template `modern` has a layout like a mail app, with the list next to the message, avatars and a layout for phones. A new installation starts with it. An upgrade keeps the template that the site had; select another one with **Display > uddeIM Template**, or see the [screenshots](docs/screenshots/README.md#the-template-modern) first. Historical distributions also documented additional template packs; check availability and compatibility before using them. Back up custom templates before upgrading.
+uddeIM supports message interface templates. The core component includes a templates directory. Its template `modern` has a layout like a mail app, with the list next to the message, avatars and a layout for phones. The [older templates](docs/screenshots/README.md#other-templates) have a list above the message. A new installation starts with it. An upgrade keeps the template that the site had; select another one with **Display > uddeIM Template**, or see the [screenshots](docs/screenshots/README.md) first. Historical distributions also documented additional template packs; check availability and compatibility before using them. Back up custom templates before upgrading.
 
 A Joomla template can also change the pages, colours and icons of uddeIM with normal template overrides. An update of uddeIM does not overwrite these. See [Can I use the template overrides of Joomla?](README/FAQ.md#can-i-use-the-template-overrides-of-joomla)
 
@@ -203,6 +225,7 @@ When reporting a problem, include your Joomla, PHP and uddeIM versions, the affe
 | `plugins/` | Joomla plugins |
 | `integrations/` | Community Builder plugins, the plugin and module for the pages inside the Kunena forum, and the add-ons |
 | `packages/` | The package that installs the component with its modules and plugins |
+| `updates/` | The files in which Joomla looks for new versions of uddeIM Chat and the add-ons |
 | `build/` | Script that makes the release files, with instructions at the top of `build.ps1` |
 | `README/`, `DEVELOPER/` | Documentation |
 | `docs/` | The page about the add-ons, and screenshots |

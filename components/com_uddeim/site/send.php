@@ -6,7 +6,9 @@ defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
+use Uddeim\Component\Uddeim\Administrator\Helper\Actions;
 use Uddeim\Component\Uddeim\Administrator\Helper\GroupRules;
+use Uddeim\Component\Uddeim\Administrator\Helper\MailboxLimit;
 use Uddeim\Component\Uddeim\Administrator\Helper\MessageFilter;
 use Uddeim\Component\Uddeim\Administrator\Helper\Reports;
 use Uddeim\Component\Uddeim\Site\Service\MailLayout;
@@ -76,7 +78,8 @@ function uddeIMsaveMessage($myself, $to_name, $to_id, $pmessage, $tobedeleted, $
 	$to_name_bak = $to_name;				// save all already typed in names
 
 	if($config->inboxlimit) {
-		if(uddeIMgetLimitCount($myself, $config)>$config->maxarchive && !uddeIMisAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config)) {
+		$limit = MailboxLimit::get((int)$myself, $config, $my_gid);
+		if ($limit !== null && uddeIMgetLimitCount($myself, $config)>$limit) {
 			// a message can arrive while the user is writing, so keep the text
 			return uddeIMshowNotice(_UDDEIM_MSGLIMITREACHED, 'warning', 'index.php?option=com_uddeim&task=inbox&Itemid='.$item_id, _UDDEIM_INBOX, $pmessage);
 		}
@@ -538,7 +541,8 @@ function uddeIMtoPublicSaveMessage($myself, $pmessage, $tobedeleted, $tobedelete
 		return uddeIMshowNotice(Text::_('COM_UDDEIM_GUEST_NOREPLIES'), 'warning', 'index.php?option=com_uddeim&task=inbox&Itemid='.$item_id, _UDDEIM_INBOX, $pmessage);
 
 	if($config->inboxlimit) {
-		if(uddeIMgetLimitCount($myself, $config)>$config->maxarchive && !uddeIMisAdmin($my_gid) && !uddeIMisAdmin2($my_gid, $config)) {
+		$limit = MailboxLimit::get((int)$myself, $config, $my_gid);
+		if ($limit !== null && uddeIMgetLimitCount($myself, $config)>$limit) {
 			// a message can arrive while the user is writing, so keep the text
 			return uddeIMshowNotice(_UDDEIM_MSGLIMITREACHED, 'warning', 'index.php?option=com_uddeim&task=inbox&Itemid='.$item_id, _UDDEIM_INBOX, $pmessage);
 		}
@@ -986,6 +990,8 @@ function uddeIMsaveSysgm($myself, $to_name, $to_id, $pmessage, $tobedeleted, $to
 				}
 			}
 		}
+		Actions::tell('system.send', [], ['number' => count($receivers)], (int)$myself);
+
 		// E-mails go last: a slow mail server must not keep the message from the other recipients.
 		foreach ($notifications as list($insID, $emn_fromid, $savetoid, $type))
 			uddeIMdispatchEMN($insID, $item_id, $themode, $emn_fromid, $savetoid, stripslashes($savemessage), $type, $config);

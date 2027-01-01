@@ -23,6 +23,7 @@ defined('_JEXEC') or die( 'Direct Access to this location is not allowed.' );
 // ===================================================================================================================
 
 use Joomla\CMS\Factory;
+use Uddeim\Component\Uddeim\Administrator\Helper\Actions;
 
 /**
  * Encrypt a message as set in the configuration ("cryptmode"). Without a password, the types that need one
@@ -115,6 +116,8 @@ function uddeIMdeleteReport($myself, $messageid) {
 	} catch(Exception $e) {
 		throw new Exception("SQL error when attempting to recall a report. " . get_class($e), 0, $e);
 	}
+	if ($database->getAffectedRows())
+		Actions::tell('report.recall', Actions::sendersOfMessages([$messageid]), [], (int)$myself);
 }
 
 // ===================================================================================================================
@@ -139,21 +142,6 @@ function uddeIMgetGID($myself) {
 		}
 	}
 	return $my_gid;
-}
-
-// Exclude a public recipient if any of their Joomla groups is blocked.
-// Match uddeIMgetGID(): Guest (9) is treated as Public (1).
-function uddeIMpublicGroupExclusion($groups) {
-	$ids = array_filter(explode(',', $groups ?? ''), static function ($id) {
-		return ctype_digit($id) && (int)$id > 0 && (string)(int)$id === $id;
-	});
-	if (!$ids)
-		return '';
-
-	return " AND NOT EXISTS (SELECT 1 FROM `#__user_usergroup_map` AS um"
-		." INNER JOIN `#__usergroups` AS g ON g.id=um.group_id"
-		." WHERE um.user_id=a.id AND (CASE WHEN g.id IN (1,9) THEN 1 ELSE g.id END) IN ("
-		.implode(',', $ids).")) ";
 }
 
 function uddeIMgetNameFromID($id, $config) {
@@ -223,9 +211,8 @@ function uddeIMfindRecipientID($name, $realnames, $unblockedonly, &$ambiguous = 
 
 // SQL expression for the name that is offered as a recipient.
 // Add the username when the real name alone does not identify the user.
-// The guest form ($public) has its own setting for real names.
-function uddeIMrecipientNameSQL($alias, $config, $public = false) {
-	if (!($public ? $config->pubrealnames : $config->realnames))
+function uddeIMrecipientNameSQL($alias, $config) {
+	if (!$config->realnames)
 		return $alias.".username";
 
 	$other = "EXISTS (SELECT 1 FROM `#__users` AS o WHERE o.block=0 AND o.id<>".$alias.".id AND ";
@@ -233,18 +220,14 @@ function uddeIMrecipientNameSQL($alias, $config, $public = false) {
 		." THEN CONCAT(".$alias.".name, ' (', ".$alias.".username, ')') ELSE ".$alias.".name END";
 }
 
-function uddeIMgetRecipientNameFromID($id, $config, $public = false) {
+function uddeIMgetRecipientNameFromID($id, $config) {
 	$database = uddeIMgetDatabase();
-	$database->setQuery("SELECT ".uddeIMrecipientNameSQL("u", $config, $public)." FROM `#__users` AS u WHERE u.id=".(int)$id);
+	$database->setQuery("SELECT ".uddeIMrecipientNameSQL("u", $config)." FROM `#__users` AS u WHERE u.id=".(int)$id);
 	return (string)$database->loadResult();
 }
 
 function uddeIMgetIDfromName($name, $config, $unblockedonly=false, &$ambiguous=false) {
 	return uddeIMfindRecipientID($name, $config->realnames, $unblockedonly, $ambiguous);
-}
-
-function uddeIMgetIDfromNamePublic($name, $config, $unblockedonly=false, &$ambiguous=false) {
-	return uddeIMfindRecipientID($name, $config->pubrealnames, $unblockedonly, $ambiguous);
 }
 
 // Split the text of the recipient field into names.
@@ -350,6 +333,8 @@ function uddeIMfindItemidComponent($component, $config) {
 	}
 	$sql="SELECT COUNT(id) as ids, MIN(id) as menuid FROM `#__menu` WHERE link LIKE '%".$component."%' AND published=1 AND ".$accessFilter;
 	$sql.=" AND language IN (" . $database->Quote($lang->get('tag')) . ",'*')";
+	if ($component === 'com_uddeim&view')		// a contact form for visitors is not a mailbox
+		$sql.=" AND link NOT LIKE '%view=contact%'";
 	//$sql.=" LIMIT 1"; //no limit needed as count in select returns only 1 row
 
 	$database->setQuery($sql);
@@ -396,6 +381,7 @@ function uddeIMinsertBlockerBlocked($blocker, $blocked) {
 	} catch(Exception $e) {
 		throw new Exception("SQL error when attempting to save a message. " . get_class($e), 0, $e);
 	}
+	Actions::tell('block.add', [$blocked], [], (int)$blocker);
 }
 
 function uddeIMcheckBlockerBlocked($blocker, $blocked) {
@@ -415,6 +401,8 @@ function uddeIMpurgeBlockerBlocked($blocker, $blocked) {
 	} catch(Exception $e) {
 		throw new Exception("SQL error when attempting to delete a blocking. " . get_class($e), 0, $e);
 	}
+	if ($database->getAffectedRows())
+		Actions::tell('block.remove', [$blocked], [], (int)$blocker);
 }
 
 function uddeIMselectBlockerBlockedList($blocker, $config) {
@@ -669,6 +657,23 @@ function uddeIMgetEMNforumnotices($myself): bool {
 function uddeIMupdateEMNforumnotices($myself, $forumnotices) {
 	$database = uddeIMgetDatabase();
 	$database->setQuery("UPDATE `#__uddeim_emn` SET forumnotices=".(int)$forumnotices." WHERE userid=".(int)$myself);
+	$database->execute();
+}
+
+/** Does this user want the page "My overview" in the menu of uddeIM? Only asked when the administrator put it there. */
+function uddeIMgetEMNshowoverview($myself): bool {
+	static $found = [];		// for the menu and the settings on one page
+	if (!isset($found[(int)$myself])) {
+		$database = uddeIMgetDatabase();
+		$database->setQuery("SELECT showoverview FROM `#__uddeim_emn` WHERE userid=".(int)$myself);
+		$found[(int)$myself] = (bool)($database->loadResult() ?? 1);
+	}
+	return $found[(int)$myself];
+}
+
+function uddeIMupdateEMNshowoverview($myself, $showoverview) {
+	$database = uddeIMgetDatabase();
+	$database->setQuery("UPDATE `#__uddeim_emn` SET showoverview=".(int)$showoverview." WHERE userid=".(int)$myself);
 	$database->execute();
 }
 

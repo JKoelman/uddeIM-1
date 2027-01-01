@@ -53,7 +53,7 @@ The API does not check who is logged in. Use the ID of the current user where th
 | `sendNewSysMessage()` | Your site informs one user, a group or everybody | None |
 | `sendNotice()` | Your extension tells one user that something happened | Not if the mailbox is full or the recipient blocks the user who caused it |
 
-The text is plain text with BB code. HTML tags are removed, also `<br>` and `<p>`, so make new lines of them first.
+The text is plain text with BB code. HTML tags are removed, also `<br>` and `<p>`, so make new lines of them first. Other text between `<` and `>`, such as an e-mail address, stays without these signs.
 
 ### Methods
 
@@ -63,7 +63,7 @@ The text is plain text with BB code. HTML tags are removed, also `<br>` and `<p>
 | `mainVersion()` | Array with `version`, `hotfix` and `text` of uddeIM | 3 |
 | `canSendMessage($fromid, $toid, &$reason)` | `true` if the user may write to the other user | 7 |
 | `canShowMessageLink($fromid, $toid)` | `true` if a page should show a link to write to the other user. Fast on pages with many links | 7 |
-| `isInboxLimitReached($userid)` | `true` if the mailbox is full | 1 |
+| `isInboxLimitReached($userid)` | `true` if the mailbox is full, with the limit of the user, the user group or the general setting | 1 |
 | `getInboxUnreadMessages($userid, $fromid = 0)` | Number of unread messages in the inbox. `$fromid`: only from this user (since 7) | 2 |
 | `getInboxTotalMessages($userid)` | Number of messages in the inbox | 2 |
 | `canReadMessages($userid)` | `true` if the settings let you read the messages of this user | 7 |
@@ -135,12 +135,14 @@ If the link is in a narrow column, name a better place for the `inline` form wit
 
 To name the page that the message is about, add `data-uddeim-quick-about` with a reference such as `myextension:12`, and `data-uddeim-quick-about-title` with its title. The form then has a checkbox to add a link to this page above the text. Your plugin has to answer the event [onUddeimGetReference](#onuddeimgetreference). For the full form, add the same reference to the address as `&about=myextension:12`.
 
+A user can also quote from your page. Name the element with the text of the item in `data-uddeim-quick-quote`, a CSS selector, for example `data-uddeim-quick-quote=".message-text"`. If there are several items on the page, uddeIM looks in the element of `data-uddeim-quick-place`. When the user selects text there and clicks the link, the form shows it as a quote, with a checkbox to leave it out. Your plugin has to give the text of the page in the same event.
+
 The result is empty for guests, for users who have to solve a CAPTCHA, and for users who cannot write now. The link then opens the full form, as it does without JavaScript. Call the method while Joomla builds the page: it does not work in output that you keep in a cache for several users.
 
 ### sendUserMessage
 
 ```php
-sendUserMessage($fromid, $toid, $message, $replyid = 0, &$reason = null, $sendnotification = 1, $checkdelay = 1, $reference = '', $origin = '')
+sendUserMessage($fromid, $toid, $message, $replyid = 0, &$reason = null, $sendnotification = 1, $checkdelay = 1, $reference = '', $origin = '', $quote = '')
 ```
 
 | Parameter | Meaning |
@@ -153,6 +155,7 @@ sendUserMessage($fromid, $toid, $message, $replyid = 0, &$reason = null, $sendno
 | `$checkdelay` | `0` = do not check the pause between two messages, see [Several recipients](#several-recipients) |
 | `$reference` | Reference to the page that the message is about, see [onUddeimGetReference](#onuddeimgetreference) |
 | `$origin` | Short name of your extension, if messages that users write there should have an icon in the mailbox, see [onUddeimGetOrigin](#onuddeimgetorigin) |
+| `$quote` | Words that the user selected on the page of `$reference`. uddeIM leaves out lines that are not on that page, and shortens a long quote |
 
 Notifications, forwarding, the autoresponder, the maximum length, the pause between messages, the badwords list and the approval of moderated users work as in uddeIM. A message that waits for approval also gets an ID. "Copy to me", captcha and passwords are not used.
 
@@ -232,7 +235,7 @@ $sent = $id || ($reason === 'blocked' && $hideBlock);
 
 ### Reading messages
 
-The administrator decides with **Integration > Other extensions may read messages** which messages you can read. This setting is off by default:
+The administrator decides with **Integration > Other extensions may read messages** which messages you can read. The default is "Only of the logged in user":
 
 | Setting | Effect |
 | --- | --- |
@@ -542,6 +545,41 @@ public function notify(\Joomla\Event\Event $event): void
 }
 ```
 
+### onUddeimAfterAction
+
+uddeIM sends this event when an administrator or a user has done something other than sending or reading a message. The plugin `plug_uddeim_actionlog` uses it for the action log of Joomla.
+
+| Argument | Meaning |
+| --- | --- |
+| `action` | Name of the action, see below |
+| `userid` | User ID of the person who did it |
+| `users` | Array with the IDs of the users it is about, 0 = visitor |
+| `data` | Array with more information, see below. It never contains the text of a message |
+
+| `action` | Meaning | `users` | `data` |
+| --- | --- | --- | --- |
+| `settings.save` | Changed the settings | - | `settings`: names of the settings |
+| `settings.unarchive` | Moved all archived messages to the inbox | - | - |
+| `mails.save` | Changed the e-mail templates | - | - |
+| `messages.deliver`, `messages.delete` | Delivered or deleted messages that waited for approval | senders | `number` |
+| `reports.reopen`, `reports.start`, `reports.handle` | Changed the status of reports | reported users | `number` |
+| `reports.remove` | Removed reports | reported users | `number` |
+| `reports.deletemessages` | Deleted reported messages | senders | `number`, `reports` |
+| `reports.deleteforeveryone` | Deleted reported messages for all recipients | senders | `number` of recipients, `reports` |
+| `reports.download` | Downloaded an attachment of a reported message | sender | - |
+| `users.save` | Changed the settings of a user | the user | - |
+| `users.reset`, `users.trash`, `users.restore` | Default settings, all messages to the trash, messages back from the trash | the users | `number` |
+| `maintenance.repair` | Repaired the database | - | `result`: text |
+| `maintenance.prune`, `maintenance.fileprune`, `maintenance.tasks`, `maintenance.folder`, `maintenance.unicode` | Other actions on the page Maintenance | - | - |
+| `import.run` | Imported messages | - | `source` |
+| `system.send` | Sent a message to all users or a group | - | `number` of recipients |
+| `report.add`, `report.recall` | A user reported a message or withdrew the report | sender | - |
+| `block.add`, `block.remove` | A user blocked or unblocked another user | the other user | - |
+| `forward.on`, `forward.off` | A user turned forwarding on or off | who receives the messages | - |
+| `responder.on`, `responder.off` | A user turned the autoresponder on or off | - | - |
+
+New versions of uddeIM can add actions, so ignore names that you do not know. An error in your plugin does not stop the action.
+
 ### onUddeimGetStyle
 
 uddeIM sends this event for each page of the frontend, before it makes the page. A plugin can choose another uddeIM template for this page. The setting does not change.
@@ -567,6 +605,8 @@ A user writes a message about something on your pages, such as a post in the for
 | `reference` | The reference from the form: letters, a colon and a number, such as `kunena:12`. Ignore the references of other extensions |
 | `title` | Set the title as plain text |
 | `link` | Set the internal address, such as `index.php?option=com_kunena&view=topic&catid=2&id=3`. It has a `view`, the IDs and, if needed, `layout=show`. uddeIM ignores other addresses |
+| `quote` | The text that the user selected on your page. Usually empty |
+| `text` | If `quote` is not empty, set this to the text of the page as HTML, as the current user sees it. uddeIM only quotes lines that are in it. Without this text there is no quote |
 
 The reference comes from the browser. Only set the title when the current user may read the page. Without a title, the message is sent without a link.
 
@@ -626,6 +666,10 @@ Use `Route::_()` for these addresses, and add the `Itemid` from `getItemid()` if
 | New message to a name | `index.php?option=com_uddeim&task=new&runame=jane` |
 
 `runame` is the username, or the real name if uddeIM shows real names.
+
+A visitor who is not logged in needs one of the last two links, with `recip` or with the username in `runame`. The public frontend must be on, and the user must receive messages from visitors. With `recip`, the form does not tell visitors the name of the user. With `runame`, it shows the username from the link.
+
+A menu item of the type "Contact form" (`index.php?option=com_uddeim&view=contact`) has its own recipients. This address only works with the `Itemid` of such a menu item.
 
 Add `&nouserlist=` to simplify the compose page:
 
@@ -703,6 +747,8 @@ One record in `#__uddeim` is the message for both the sender and the recipient. 
 | `moderated` | 1 = messages of this user wait for approval |
 | `forumnotices` | 1 = notices of the Kunena forum come in the inbox |
 | `forumnoticesoff` | Kinds of these notices that the user switched off, with commas, such as `thanks,follow` |
+| `showoverview` | 1 = the page "My overview" is in the menu of uddeIM, when the administrator put it there |
+| `mailboxlimit` | Limit of the mailbox for this user. `NULL` = the limit of the user group or the general setting |
 | `remindersent`, `lastsent` | Date of the last visit to the inbox or reminder, and of the last message sent |
 | `sentday`, `daycount` | Day of the last counted message, such as 20261228, and the number of messages on that day. Only used for users with a maximum per day |
 

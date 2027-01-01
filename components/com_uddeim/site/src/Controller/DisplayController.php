@@ -5,13 +5,19 @@ namespace Uddeim\Component\Uddeim\Site\Controller;
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Uri\Uri;
+use Joomla\CMS\User\UserFactoryInterface;
 use Joomla\Event\Event;
 use Uddeim\Component\Uddeim\Administrator\Helper\Reports;
+use Uddeim\Component\Uddeim\Site\Service\ContactPage;
+use Uddeim\Component\Uddeim\Site\Service\DownloadConfirmation;
 use Uddeim\Component\Uddeim\Site\Service\GuestForm;
+use Uddeim\Component\Uddeim\Site\Service\MessageExport;
 use Uddeim\Component\Uddeim\Site\Service\MessageForm;
 use Uddeim\Component\Uddeim\Site\Service\MessageReference;
 use Uddeim\Component\Uddeim\Site\Service\MessageSearch;
@@ -66,6 +72,81 @@ class DisplayController extends BaseController
         $this->downloadAttachment('downloadOutbox');
     }
 
+    /** A file with the messages of the user, or with those that are selected in the archive. */
+    private function downloadMessages(int $userId, int $itemId, object $config): void
+    {
+        $isArchive = $this->input->getCmd('from') === 'archive';
+        $back      = 'index.php?option=com_uddeim&Itemid=' . $itemId . '&task=' . ($isArchive ? 'archive' : 'settings&part=download');
+
+        if (!$config->enabledownload) {
+            \uddeJSEFredirect('index.php?option=com_uddeim&task=inbox&Itemid=' . $itemId, Text::_('COM_UDDEIM_DOWNLOAD_OFF'), '', 'warning');
+        }
+
+        $ids = array_values(array_filter(array_map('intval', (array) $this->input->post->get('arcmes', [], 'array'))));
+
+        if ($isArchive && !$ids) {
+            \uddeJSEFredirect($back, _UDDEIM_NOMSGSELECTED, '', 'warning');
+        }
+
+        $box    = $isArchive ? 'archive' : $this->input->getCmd('box', 'all');
+        $format = $this->input->getCmd('type', 'html');
+        $box    = isset(MessageExport::BOXES[$box]) ? $box : 'all';
+        $format = isset(MessageExport::FORMATS[$format]) ? $format : 'html';
+        [$from, $until] = array_map(function (string $name) use ($isArchive): string {
+            $day = $isArchive ? '' : $this->input->post->getString($name, '');
+
+            return preg_match('/^(\d{4})-(\d\d)-(\d\d)$/D', $day, $part) && checkdate((int) $part[2], (int) $part[3], (int) $part[1]) ? $day : '';
+        }, ['since', 'until']);
+
+        if ($this->confirmDownload($userId, $itemId, $config, $isArchive
+            ? [['from', 'archive'], ['type', $format], ...array_map(static fn (int $id): array => ['arcmes[]', $id], $ids)]
+            : [['box', $box], ['since', $from], ['until', $until], ['type', $format]])) {
+            return;
+        }
+
+        (new MessageExport($userId, $config))->send($box, $format, $isArchive ? $ids : [], $from, $until);
+        \uddeJSEFredirect($back, Text::_('COM_UDDEIM_DOWNLOAD_NONE'), '', 'warning');
+    }
+
+    /**
+     * Asks for the password or a code before a download.
+     *
+     * @param array<int, array{string, string|int}> $fields what the user wants to download
+     *
+     * @return bool whether the page was shown, so the download has to wait
+     */
+    private function confirmDownload(int $userId, int $itemId, object $config, array $fields): bool
+    {
+        $confirmation = new DownloadConfirmation($userId, $config);
+        $action       = $this->input->post->getCmd('confirm', '');
+
+        if ($confirmation->isConfirmed() && $action === '') {
+            return false;
+        }
+
+        $error = match ($action) {
+            'password' => $confirmation->checkPassword((string) $this->input->post->get('accountpass', '', 'raw')),
+            'code'     => $confirmation->checkCode($this->input->post->getString('code', '')),
+            'send'     => $confirmation->sendCode(),
+            default    => '',
+        };
+
+        $view         = $this->createMailboxView('Download', $userId, $itemId, $config);
+        $view->fields = $fields;
+        $view->error  = $error;
+        $view->email  = $confirmation->getHiddenEmail();
+        $view->allowsPassword = $confirmation->allowsPassword();
+        $view->step   = match (true) {
+            $confirmation->isConfirmed()                                                        => 'ready',
+            \in_array($action, ['send', 'code'], true) && $view->email && $confirmation->hasCode() => 'code',
+            $view->allowsPassword                                                               => 'password',
+            default                                                                             => 'send',
+        };
+        $view->display();
+
+        return true;
+    }
+
     /** Why this visitor cannot open the mailbox. Who is not logged in, can do that first and then comes back here. */
     private function showAccessError(string $text): void
     {
@@ -92,7 +173,7 @@ class DisplayController extends BaseController
         );
     }
 
-    /** Suggestions for the name of the recipient while typing: a JSON list, empty when the user may not write a message. */
+    /** Suggestions for the name of the recipient while typing: a JSON list, empty for guests and when the user may not write a message. */
     public function autocomplete(): void
     {
         $context = $this->loadLegacyContext();
@@ -101,9 +182,7 @@ class DisplayController extends BaseController
         $term    = $this->input->get('term', '', 'raw');
         $term    = is_string($term) ? $term : '';
 
-        $isAllowed = $userId
-            ? $config->useautocomplete && \uddeIMcheckMailboxAccess($userId, $config) === null
-            : $config->pubuseautocomplete && $config->pubfrontend && \uddeIMcheckPlugin('pfrontend');
+        $isAllowed = $userId && $config->useautocomplete && \uddeIMcheckMailboxAccess($userId, $config) === null;
 
         $this->app->getDocument()->setMimeEncoding('application/json');
         $this->app->allowCache(false);
@@ -262,6 +341,11 @@ class DisplayController extends BaseController
         $this->renderMailboxPage('archivedownload');
     }
 
+    public function download(): void
+    {
+        $this->renderMailboxPage('download');
+    }
+
     public function postboxdeleteinbox(): void
     {
         $this->renderMailboxPage('postboxdeleteinbox');
@@ -307,6 +391,11 @@ class DisplayController extends BaseController
         $this->renderMailboxPage('help');
     }
 
+    public function overview(): void
+    {
+        $this->renderMailboxPage('overview');
+    }
+
     public function trashcan(): void
     {
         $this->renderMailboxPage('trashcan');
@@ -348,6 +437,64 @@ class DisplayController extends BaseController
     public function guestPage(): void
     {
         $this->renderGuestPage($this->loadLegacyContext());
+    }
+
+    /** The menu item "Contact form" for a user who is logged in: the normal form, with the recipient filled in. Several recipients: first a page to choose one. */
+    public function contact(): void
+    {
+        $users = Factory::getContainer()->get(UserFactoryInterface::class);
+        $page = ContactPage::find($this->app)?->filter(static function (int $userId) use ($users): bool {
+            $user = $users->loadUserById($userId);
+
+            return $user->id && !$user->block;
+        });
+
+        if (!$page || $page->isEmpty()) {
+            $this->showContactClosed();
+
+            return;
+        }
+
+        $recipientId = $page->getUserId($this->input->getCmd(ContactPage::FIELD, ''));
+
+        if (!$recipientId) {
+            $choices = [];
+
+            foreach ($page->getChoices() as $code => $label) {
+                $choices[Route::_(
+                    'index.php?option=com_uddeim&view=contact&' . ContactPage::FIELD . '=' . $code . '&Itemid=' . $page->itemId, false
+                )] = $label;
+            }
+
+            // The only recipient who is left has no choices, but an old address can have the code of another one.
+            if (!$choices) {
+                $this->showContactClosed();
+
+                return;
+            }
+
+            echo LayoutHelper::render('contactchoice', [
+                'title' => $page->title, 'intro' => $page->intro, 'text' => Text::_('COM_UDDEIM_CONTACT_CHOOSE'), 'choices' => $choices,
+            ], null, ['component' => 'com_uddeim', 'client' => 0]);
+
+            return;
+        }
+
+        $this->input->set('recip', $recipientId);
+        // Without the lists of users, and the recipient cannot be changed.
+        $this->input->set('nouserlist', 7);
+        // The other pages of the mailbox do not belong to this menu item.
+        $this->input->set('Itemid', 0);
+        $this->renderMailboxPage('new');
+    }
+
+    /** The user of a contact form cannot get messages from visitors, or the public frontend is off. */
+    private function showContactClosed(): void
+    {
+        require_once JPATH_SITE . '/components/com_uddeim/uddeimlib50.php';
+
+        // Do not lose the text of a message that cannot be sent any more.
+        \uddeIMshowNotice(Text::_('COM_UDDEIM_CONTACT_CLOSED'), 'info', '', '', \uddeIMinputMessage($this->input->post, 'pmessage'));
     }
 
     public function postbox(): void
@@ -544,6 +691,8 @@ class DisplayController extends BaseController
                 $userId, $itemId, \uddeIMinputString($this->input->post, 'arcmes'), $limit, $limitStart,
                 \uddeIMinputString($this->input->post, 'cryptpass'), $config
             );
+        } elseif ($task === 'download') {
+            $this->downloadMessages($userId, $itemId, $config);
         } elseif (in_array($task, ['showpass', 'forwardpass', 'showoutpass', 'forwardoutboxpass', 'recallpass'], true)) {
             $view = $this->createMailboxView('Password', $userId, $itemId, $config);
             $view->messageId = (int) $this->input->getInt('messageid');
@@ -575,6 +724,9 @@ class DisplayController extends BaseController
             \uddeIMpruneMessages($userId, $itemId, 0, $task, $config);
         } elseif ($task === 'fileprune') {
             \uddeIMpruneFiles($userId, $itemId, 0, $task, $config);
+        } elseif ($task === 'overview') {
+            $this->runInboxTasks($userId, $itemId, $config);
+            $this->createMailboxView('Overview', $userId, $itemId, $config)->display();
         } elseif ($task === 'trashcan') {
             \uddeIMemit('onTrashcan', ['userid' => $userId]);
             $this->showMessageList('Trashcan', $userId, $itemId, $config);
@@ -850,7 +1002,7 @@ class DisplayController extends BaseController
     /** The item that a new message is about, from the address of the page or from the form. */
     private function findReference(): ?MessageReference
     {
-        return MessageReference::find($this->app, $this->input->getString('about', ''));
+        return MessageReference::find($this->app, $this->input->getString('about', ''), \uddeIMinputQuote($this->input->post));
     }
 
     /** The page with the form to write a message. $values are other properties of the view. */
@@ -868,16 +1020,26 @@ class DisplayController extends BaseController
 
     /**
      * The public frontend: write a message as a guest, send it, or the page after sending.
-     * Without the public frontend, guests are asked to log in.
+     * The address of the page contains the recipient. Guests cannot choose or look for one, so a page
+     * without a recipient asks them to log in, and so does every page without the public frontend.
+     * A menu item "Contact form" has its own recipient, see ContactPage.
      */
     private function renderGuestPage(array $context): void
     {
         $config = $context['config'];
         $task = \uddeIMinputString($this->input, 'task', '');
         $plugin = \uddeIMcheckPlugin('pfrontend');
+        $contact = ContactPage::find($this->app);
 
         // The unread counter never shows the public form, and neither do the links in the e-mails to users.
         if (!$plugin || !$config->pubfrontend || \in_array($task, ['ajaxGetNewMessages', 'show', 'showpass', 'inbox', 'settings'], true)) {
+            // A visitor who wants to contact somebody has no use for the request to log in.
+            if ($contact && !$config->pubfrontend && \in_array($task, ['', 'publicsave'], true)) {
+                $this->showContactClosed();
+
+                return;
+            }
+
             $this->showAccessError(\uddeIMcheckMailboxAccess($context['userid'], $config));
 
             return;
@@ -889,10 +1051,33 @@ class DisplayController extends BaseController
             return;
         }
 
-        $config->flags = $this->input->getInt('nouserlist', 0) & 0x07;
+        $recipientId = 0;
+        $userName = '';
+
+        if ($contact && $task !== 'publicsent') {
+            $contact = $contact->filter(fn (int $userId): bool => $this->canGetGuestMessages($userId, $config, true));
+            // 0 when the visitor has not chosen yet
+            $recipientId = $contact->getUserId($this->input->getCmd(ContactPage::FIELD, ''));
+
+            if ($contact->isEmpty()) {
+                $this->showContactClosed();
+
+                return;
+            }
+        } elseif ($task !== 'publicsent') {
+            [$recipientId, $isGiven, $userName] = $this->getGuestRecipient($config);
+
+            // One text for every reason. Otherwise guests can find out which users exist.
+            if (!$recipientId) {
+                $this->showAccessError($isGiven ? _UDDEIM_NOPUBLICMSG : \uddeIMcheckMailboxAccess(0, $config));
+
+                return;
+            }
+        }
+
         $config->templatedir = $config->templatedir ?: 'default';
         $post = $this->input->post;
-        $itemId = $this->getGuestItemid($config);
+        $itemId = $contact ? $contact->itemId : $this->getGuestItemid($config);
         $versionstring = $context['versionstring'];
         $withFrame = !$this->input->get('no_html', false);
 
@@ -901,18 +1086,20 @@ class DisplayController extends BaseController
         }
 
         if ($task === 'publicsent') {
-            $this->createMailboxView('GuestSent', 0, $itemId, $config)->display();
+            $view = $this->createMailboxView('GuestSent', 0, $itemId, $config);
+            $view->contact = $contact;
+            $view->display();
         } else {
-            $form = new GuestForm($config, $itemId);
+            $form = new GuestForm($config, $itemId, $recipientId, $userName, $contact);
             $form->text = \uddeIMinputMessage($post, 'pmessage');
             if ($task === 'publicsave') {
-                $this->sendGuestMessage($form, $itemId, $config);
+                $this->sendGuestMessage($form, $recipientId, $itemId, $config);
             } else {
-                $form->recipient = $this->getGuestRecipientName($config);
                 $form->returnUrl = \uddeIMgetReturnUrl('com_pms');
             }
             $view = $this->createMailboxView('GuestCompose', 0, $itemId, $config);
             $view->guestForm = $form;
+            $view->contact = $contact;
             $view->display();
         }
 
@@ -932,33 +1119,37 @@ class DisplayController extends BaseController
         return (int) ($config->overwriteitemid ? $config->useitemid : $itemId);
     }
 
-    /** Name of the recipient in the address of the page: a user id (recip) or a user name (runame). */
-    private function getGuestRecipientName($config): string
+    /**
+     * The recipient in the address of the page: a user id (recip) or a user name (runame).
+     *
+     * @return array{0: int, 1: bool, 2: string} id of the user, 0 when this user cannot get messages from guests;
+     *                                           is there a recipient in the address?; the user name in the address
+     */
+    private function getGuestRecipient($config): array
     {
         $userId = $this->input->getInt('recip');
-        $userName = \uddeIMinputString($this->input, 'runame');
+        $userName = $userId ? '' : (string) \uddeIMinputString($this->input, 'runame');
+        $isGiven = $userId || $userName !== '';
 
-        if (!$userId && $userName) {
-            $userId = \uddeIMgetIDfromUsername($userName);
+        if ($userName !== '') {
+            $userId = (int) \uddeIMgetIDfromUsername($userName);
         }
 
-        // Only a member who can get messages from visitors is filled in.
-        if (!$userId || \uddeIMgetUserBlock($userId) || \uddeIMisRecipientBlockedPublic($userId, $config)
-            || !(\uddeIMexistsEMN($userId) ? \uddeIMgetEMNpublic($userId) : $config->pubfrontenddefault)) {
-            return '';
-        }
+        return [$this->canGetGuestMessages((int) $userId, $config) ? $userId : 0, $isGiven, $userName];
+    }
 
-        return \uddeIMgetRecipientNameFromID($userId, $config, true);
+    private function canGetGuestMessages(int $userId, $config, bool $isAssigned = false): bool
+    {
+        return $userId && \uddeIMcanGetGuestMessages($userId, $config, $isAssigned) && !\uddeIMisBanned($userId, $config);
     }
 
     /** Send the message and go to the next page. Returns only after a fault, then the form is shown again. */
-    private function sendGuestMessage(GuestForm $form, int $itemId, $config): void
+    private function sendGuestMessage(GuestForm $form, int $recipientId, int $itemId, $config): void
     {
         $post = $this->input->post;
         $getText = static fn (string $name): string => is_string($text = \uddeIMinputString($post, $name)) ? $text : '';
         $form->senderName = $getText('from_name');
         $form->senderEmail = $getText('from_email');
-        $form->recipient = $getText('to_name');
         $form->checkRobot($getText('subject'), $getText('started'));
 
         // The page was open for too long. The form shows the message again.
@@ -968,9 +1159,14 @@ class DisplayController extends BaseController
             return;
         }
 
-        \uddeIMpublicSaveMessage(
-            $form, (int) $post->getInt('to_id'), \uddeIMinputString($post, 'sendeform_showallusers', ''), $itemId, $config
-        );
+        // Only in a contact form where visitors choose the recipient.
+        if (!$recipientId) {
+            $form->error = GuestForm::BAD_RECIPIENT;
+
+            return;
+        }
+
+        \uddeIMpublicSaveMessage($form, $recipientId, $itemId, $config);
     }
 
     public function settings(): void
@@ -1098,7 +1294,8 @@ class DisplayController extends BaseController
                 $userId, $itemId, $post->getInt('autoforwardid', 0), $post->getInt('autoforwardcheck', 0), $config
             ),
             'saveuseremn' => \uddeIMsaveUserEMN(
-                $userId, $itemId, $post->getInt('popupcheck', 0), $post->getInt('publiccheck', 0), $config
+                $userId, $itemId, $post->getInt('popupcheck', 0), $post->getInt('publiccheck', 0), $config,
+                $post->getInt('overviewcheck', -1)
             ),
             'saveforumnoticesemn' => \uddeIMsaveForumNoticesEMN(
                 $userId, $itemId, $post->getInt('forumnoticescheck', 0),
