@@ -19,6 +19,7 @@
   const setting = document.querySelector('[data-uddeim-push-setting]');
   const offers = [...document.querySelectorAll('[data-uddeim-push-offer]')];
   let isBusy = false;
+  let tests = 0;
 
   // { user: whose notifications this browser gets, at: when the site last heard of it, hidden: users who do not want the button }
   const read = () => {
@@ -177,12 +178,53 @@
     return '';
   };
 
-  const test = async () => {
-    const registration = await getRegistration();
-    const subscription = await getSubscription();
-    registration?.active?.postMessage('uddeim-push-test');
+  /** The worker tells if the test arrived in this browser. If the user then sees nothing, the device hides it. */
+  const waitForTest = () => {
+    const channel = new BroadcastChannel('uddeim-push');
+    const number = ++tests;
+    const finish = (message) => {
+      clearTimeout(timer);
+      channel.close();
 
-    return subscription && await tell('test', subscription) ? text.TEST_SENT : text.TEST_FAILED;
+      if (number === tests) {
+        setting.querySelector('[data-uddeim-push-state]').textContent = message;
+      }
+    };
+    const timer = setTimeout(() => {
+      // It can still arrive, so keep listening.
+      if (number === tests) {
+        setting.querySelector('[data-uddeim-push-state]').textContent = text.TEST_LATE;
+      }
+    }, patience);
+
+    channel.addEventListener('message', ({ data }) => finish(data === 'shown' ? text.TEST_SHOWN : text.DENIED));
+
+    return () => {
+      clearTimeout(timer);
+      channel.close();
+    };
+  };
+
+  const test = async () => {
+    const subscription = await getSubscription();
+
+    if (!subscription) {
+      return text.TEST_FAILED;
+    }
+
+    // The worker looks here, see worker.js.
+    await (await caches.open('uddeim-push')).put(new URL('test', new URL(options.worker, window.location.origin)).href, new Response(String(Date.now())));
+    setting.querySelector('[data-uddeim-push-state]').textContent = text.TEST_SENT;
+    const stop = waitForTest();
+
+    if (!await tell('test', subscription)) {
+      stop();
+
+      return text.TEST_FAILED;
+    }
+
+    // The next text comes from the worker, maybe already.
+    return null;
   };
 
   /** One at a time, so that a double click does nothing twice. */
@@ -201,6 +243,12 @@
     }
 
     isBusy = false;
+
+    if (message === null) {
+      return;
+    }
+
+    tests++;
     await show(message);
 
     // At the notifier there is no line for a message.
