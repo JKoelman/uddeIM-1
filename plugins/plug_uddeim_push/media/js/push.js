@@ -38,7 +38,7 @@
     }
   };
 
-  const tell = async (action, subscription) => {
+  const ask = async (action, subscription) => {
     const response = await fetch(options.url, {
       method: 'POST',
       credentials: 'same-origin',
@@ -48,8 +48,10 @@
     const answer = response.ok ? (await response.json()).data : null;
 
     // com_ajax gives a list with the answer of each plugin.
-    return Boolean((Array.isArray(answer) ? answer[0] : answer)?.done);
+    return Array.isArray(answer) ? answer[0] : answer;
   };
+
+  const tell = async (action, subscription) => Boolean((await ask(action, subscription))?.done);
 
   const decode = (key) => Uint8Array.from(atob(key.replace(/-/g, '+').replace(/_/g, '/')), (character) => character.charCodeAt(0));
 
@@ -197,7 +199,11 @@
       }
     }, patience);
 
-    channel.addEventListener('message', ({ data }) => finish(data === 'shown' ? text.TEST_SHOWN : text.DENIED));
+    channel.addEventListener('message', ({ data }) => {
+      if (['shown', 'refused'].includes(data)) {
+        finish(data === 'shown' ? text.TEST_SHOWN : text.DENIED);
+      }
+    });
 
     return () => {
       clearTimeout(timer);
@@ -279,6 +285,39 @@
     }
   };
 
+  /** So that it is clear if the site or the device is the cause, when a notification does not come. */
+  const showLast = async () => {
+    const line = setting?.querySelector('[data-uddeim-push-last]');
+
+    if (!line || await getState() !== 'ON') {
+      return;
+    }
+
+    const last = await ask('last', await getSubscription());
+
+    if (last?.known) {
+      const time = new Intl.DateTimeFormat(document.documentElement.lang || undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(last.at * 1000);
+      line.textContent = last.at ? (last.accepted ? text.LAST_ACCEPTED : text.LAST_REFUSED).replace('%s', time) : text.LAST_NONE;
+      line.hidden = false;
+    }
+  };
+
+  /** The worker asks this when a message arrives. */
+  const answerWorker = () => {
+    if (!isSupported || !window.BroadcastChannel) {
+      return;
+    }
+
+    const channel = new BroadcastChannel('uddeim-push');
+    channel.addEventListener('message', ({ data }) => {
+      const chat = document.getElementById('uddeim-chat-panel');
+
+      if (data === 'who is chatting' && chat && !chat.hidden && document.hasFocus()) {
+        channel.postMessage('chatting');
+      }
+    });
+  };
+
   const addManifest = () => {
     if (!isIos || !options.manifest || document.querySelector('link[rel~="manifest"]')) {
       return;
@@ -293,6 +332,7 @@
   const listen = (selector, action) => document.querySelectorAll(selector).forEach((node) => node.addEventListener('click', action));
 
   addManifest();
+  answerWorker();
   listen('[data-uddeim-push-on]', () => run(turnOn, text.FAILED));
   listen('[data-uddeim-push-off]', () => run(turnOff, text.FAILED));
   listen('[data-uddeim-push-test]', () => run(test, text.TEST_FAILED));
@@ -301,5 +341,5 @@
     show();
   });
   show().catch(() => {});
-  refresh().catch(() => {});
+  refresh().then(showLast).catch(() => {});
 })(document, Joomla);

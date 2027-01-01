@@ -22,6 +22,20 @@ const takeTest = async () => {
   }
 };
 
+/** Ask the page in view if the chat window is open there. Without an answer, it is not. */
+const isInChat = () => new Promise((resolve) => {
+  const answers = new BroadcastChannel('uddeim-push');
+  const finish = (result) => {
+    clearTimeout(timer);
+    answers.close();
+    resolve(result);
+  };
+  const timer = setTimeout(() => finish(false), 500);
+
+  answers.addEventListener('message', ({ data }) => data === 'chatting' && finish(true));
+  channel.postMessage('who is chatting');
+});
+
 const show = async () => {
   // Each message is a new notification, with its own tag. With the same tag, browsers and Windows can put it in the place of
   // the one before without showing it or playing a sound. The older ones go away, so that there is never a pile.
@@ -49,11 +63,11 @@ self.addEventListener('push', (event) => {
       return;
     }
 
-    // Somebody who uses the site now sees the message there. Safari does not allow a signal without a notification.
+    // Somebody who has the chat window open sees the message there. Safari does not allow a signal without a notification.
     const isSafari = /^((?!chrome|chromium|android).)*safari/i.test(self.navigator.userAgent);
     const pages = isSafari ? [] : await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
 
-    if (!pages.some((page) => page.focused && page.visibilityState === 'visible')) {
+    if (!pages.some((page) => page.focused && page.visibilityState === 'visible') || !await isInChat()) {
       await show();
     }
   })());

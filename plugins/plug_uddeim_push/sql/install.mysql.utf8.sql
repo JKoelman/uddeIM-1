@@ -4,6 +4,8 @@ CREATE TABLE IF NOT EXISTS `#__uddeim_push` (
   `hash` char(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   `endpoint` text NOT NULL,
   `created` datetime NOT NULL,
+  `signaled` datetime DEFAULT NULL,
+  `status` smallint NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   UNIQUE KEY `hash` (`hash`),
   KEY `userid` (`userid`)

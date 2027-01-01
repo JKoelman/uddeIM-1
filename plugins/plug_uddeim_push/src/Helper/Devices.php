@@ -73,6 +73,34 @@ final class Devices
     }
 
     /**
+     * Keep when a message was reported to these browsers, and what the push service answered.
+     *
+     * @param int[] $ids
+     */
+    public function note(array $ids, int $status): void
+    {
+        $time = Factory::getDate()->toSql();
+
+        foreach (array_chunk(array_map('intval', $ids), 1000) as $part) {
+            $query = $this->db->getQuery(true)->update($this->db->quoteName('#__uddeim_push'))
+                ->set($this->db->quoteName('signaled') . ' = ' . $this->db->quote($time))->set($this->db->quoteName('status') . ' = ' . $status)
+                ->whereIn($this->db->quoteName('id'), $part);
+            $this->db->setQuery($query)->execute();
+        }
+    }
+
+    /** @return object|null signaled (null = never), status (0 = no answer) */
+    public function getLast(int $userId, string $endpoint): ?object
+    {
+        $hash  = hash('sha256', $endpoint);
+        $query = $this->db->getQuery(true)->select($this->db->quoteName(['signaled', 'status']))->from($this->db->quoteName('#__uddeim_push'))
+            ->where($this->db->quoteName('userid') . ' = :user')->where($this->db->quoteName('hash') . ' = :hash')
+            ->bind(':user', $userId, ParameterType::INTEGER)->bind(':hash', $hash);
+
+        return $this->db->setQuery($query)->loadObject() ?: null;
+    }
+
+    /**
      * @param int[] $userIds
      *
      * @return object[] id, userid, endpoint. Not of users who are disabled.

@@ -29,13 +29,15 @@ final class Sender
 
     /**
      * @param object[] $devices id, endpoint
+     * @param bool     $isTest  a test is not a message, so it is not kept
      *
      * @return int number of signals that the push services have accepted
      */
-    public function send(array $devices): int
+    public function send(array $devices, bool $isTest = false): int
     {
         $accepted = 0;
         $gone     = [];
+        $answers  = [];
         $faults   = [];
         $end      = time() + self::PATIENCE;
         // One for all parts, so that the connections are used again.
@@ -47,6 +49,8 @@ final class Sender
             }
 
             foreach ($this->sendPart($multi, $part) as $id => $status) {
+                $answers[$status][] = $id;
+
                 if ($status >= 200 && $status < 300) {
                     $accepted++;
                 } elseif (\in_array($status, [404, 410], true)) {
@@ -60,6 +64,10 @@ final class Sender
 
         curl_multi_close($multi);
         $this->devices->removeIds($gone);
+
+        foreach ($isTest ? [] : $answers as $status => $ids) {
+            $this->devices->note($ids, $status);
+        }
 
         if ($faults) {
             $text = implode(', ', array_map(static fn ($status, $count) => "$count x " . ($status ?: 'no answer'), array_keys($faults), $faults));
@@ -83,7 +91,8 @@ final class Sender
                 CURLOPT_HTTPHEADER     => [
                     'Authorization: ' . $this->getAuthorization($device->endpoint),
                     'TTL: ' . self::KEEP,
-                    'Urgency: normal',
+                    // Otherwise a phone that is asleep gets the signal much later.
+                    'Urgency: high',
                     // For a device that is off, a new signal takes the place of the one before.
                     'Topic: uddeim',
                     'Content-Type:',

@@ -8,6 +8,7 @@ defined('_JEXEC') or die;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Document\HtmlDocument;
 use Joomla\CMS\Event\Plugin\AjaxEvent;
+use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Plugin\PluginHelper;
@@ -29,7 +30,7 @@ final class UddeimPush extends CMSPlugin implements SubscriberInterface
     use DatabaseAwareTrait;
 
     /** Texts for the script, see push.js. */
-    private const TEXTS = ['TITLE', 'BODY', 'ON', 'OFF', 'OTHER', 'DENIED', 'INSECURE', 'UNSUPPORTED', 'IPHONE', 'FAILED', 'TEST_SENT', 'TEST_SHOWN', 'TEST_LATE', 'TEST_FAILED'];
+    private const TEXTS = ['TITLE', 'BODY', 'ON', 'OFF', 'OTHER', 'DENIED', 'INSECURE', 'UNSUPPORTED', 'IPHONE', 'FAILED', 'TEST_SENT', 'TEST_SHOWN', 'TEST_LATE', 'TEST_FAILED', 'LAST_NONE', 'LAST_ACCEPTED', 'LAST_REFUSED'];
 
     /** Recipients of the messages in this request, as keys. */
     private array $recipients = [];
@@ -131,6 +132,11 @@ final class UddeimPush extends CMSPlugin implements SubscriberInterface
                 $texts[$key] = Text::_('PLG_SYSTEM_UDDEIM_PUSH_' . $key);
             }
 
+            // Chrome on Android can hide a notification as possible spam, and looks at the text for that. So it says which site it is.
+            foreach (['TITLE', 'BODY'] as $key) {
+                $texts[$key] = str_replace('%s', (string) $app->get('sitename'), $texts[$key]);
+            }
+
             $media  = Uri::root(true) . '/media/plg_system_uddeim_push/';
             $assets = $document->getWebAssetManager();
             $assets->getRegistry()->addExtensionRegistryFile('plg_system_uddeim_push');
@@ -201,7 +207,34 @@ final class UddeimPush extends CMSPlugin implements SubscriberInterface
             return;
         }
 
+        if ($input->post->getCmd('action') === 'last') {
+            $event->updateEventResult($this->getLast());
+
+            return;
+        }
+
         $event->updateEventResult(['done' => $this->change()]);
+    }
+
+    /** When the last message was reported to this browser: at (seconds, 0 = never) and accepted. */
+    private function getLast(): array
+    {
+        $last = null;
+
+        try {
+            if ($this->isMember() && Session::checkToken()) {
+                $userId = (int) $this->getApplication()->getIdentity()->id;
+                $last   = $this->getDevices()->getLast($userId, $this->getApplication()->getInput()->post->getString('endpoint', ''));
+            }
+        } catch (\Throwable $e) {
+            $this->log($e);
+        }
+
+        return [
+            'known'    => (bool) $last,
+            'at'       => $last?->signaled ? Factory::getDate($last->signaled)->toUnix() : 0,
+            'accepted' => $last && $last->status >= 200 && $last->status < 300,
+        ];
     }
 
     private function change(): bool
@@ -231,7 +264,7 @@ final class UddeimPush extends CMSPlugin implements SubscriberInterface
                 case 'test':
                     $own = array_filter($this->getDevices()->find([$userId]), static fn ($device) => $device->endpoint === $endpoint);
 
-                    return $own && $this->getSender(Uri::root())->send($own) > 0;
+                    return $own && $this->getSender(Uri::root())->send($own, true) > 0;
             }
         } catch (\Throwable $e) {
             $this->log($e);

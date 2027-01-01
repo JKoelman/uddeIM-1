@@ -12,6 +12,7 @@ use Joomla\CMS\Language\Text;
 	<h3><?php echo Text::_('PLG_SYSTEM_UDDEIM_PUSH_SETTING'); ?></h3>
 	<p><?php echo Text::_('PLG_SYSTEM_UDDEIM_PUSH_SETTING_DESC'); ?></p>
 	<p data-uddeim-push-state role="status"></p>
+	<p class="small" data-uddeim-push-last hidden></p>
 	<button type="button" class="btn btn-primary" data-uddeim-push-on hidden><?php echo Text::_('PLG_SYSTEM_UDDEIM_PUSH_TURN_ON'); ?></button>
 	<button type="button" class="btn btn-secondary" data-uddeim-push-test hidden><?php echo Text::_('PLG_SYSTEM_UDDEIM_PUSH_TEST'); ?></button>
 	<button type="button" class="btn btn-secondary" data-uddeim-push-off hidden><?php echo Text::_('PLG_SYSTEM_UDDEIM_PUSH_TURN_OFF'); ?></button>

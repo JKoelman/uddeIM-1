@@ -1,6 +1,6 @@
 # uddeIM Push (trial version)
 
-A notification of the browser when there is a new message in uddeIM, on a phone or computer, also while the site is closed. It says "You have a new message", without the name of the sender and without the text.
+A notification of the browser when there is a new message in uddeIM, on a phone or computer, also while the site is closed. It says "Name of the site: new private message", without the name of the sender and without the text.
 
 ## Installation
 
@@ -11,7 +11,9 @@ A notification of the browser when there is a new message in uddeIM, on a phone 
 ## Good to know
 
 - A click opens the message if exactly one is unread, otherwise the inbox. Users who are not logged in log in first.
-- While the user has a page of the site in use, there is no notification, except in Safari. Each message gives a new notification, which takes the place of the one before.
+- There is no notification while the user has the chat window open and in view, except in Safari. Each message gives a new notification, which takes the place of the one before.
+- Below the settings of the user is when the last message was reported to this browser, and if the push service accepted it. If it did and there was no notification, look at the device: the connection, battery saving, or the settings for notifications.
+- Chrome on Android checks the text of every notification on the phone, and can hide it with a warning about possible spam. The plugin has no influence on that decision. The notification has the name of the site, because vague texts are said to be hidden sooner. A user who sees the warning can choose to view the notification and always allow the site. With a language override of Joomla you can change `PLG_SYSTEM_UDDEIM_PUSH_TITLE` and `PLG_SYSTEM_UDDEIM_PUSH_BODY`.
 - If a notification only appears in the notification center of Windows, without a banner or sound, look at the settings of Windows: **System > Notifications**, for the browser and for Do not disturb.
 - With **Also for notices** on No, there are no notifications for notices of extensions and for general messages.
 - A message that waits for approval gives a notification after the approval.
