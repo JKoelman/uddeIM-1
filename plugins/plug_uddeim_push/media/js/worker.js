@@ -1,7 +1,6 @@
 // uddeIM - GNU/GPLv3, see LICENSES folder.
 // Runs in the browser without a page of the site. The signal of the site has no content; the texts are in the address of this file.
 const values = new URL(self.location.href).searchParams;
-const tag = 'uddeim';
 let testUntil = 0;
 
 self.addEventListener('install', () => self.skipWaiting());
@@ -26,12 +25,17 @@ self.addEventListener('push', (event) => {
       return;
     }
 
-    // With the same tag, a notification takes the place of the one before, without a second sound.
+    // Each message is a new notification, with its own tag. With the same tag, browsers and Windows can put it in the place of
+    // the one before without showing it or playing a sound. The older ones go away, so that there is never a pile.
+    const older = await self.registration.getNotifications();
+
     await self.registration.showNotification(values.get('title') || '', {
       body: values.get('body') || '',
       icon: values.get('icon') || undefined,
-      tag,
+      tag: `uddeim-${Date.now()}`,
     });
+
+    older.forEach((notification) => notification.close());
   })());
 });
 

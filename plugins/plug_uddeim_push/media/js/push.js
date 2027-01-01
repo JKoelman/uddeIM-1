@@ -61,7 +61,8 @@
 
   const getWorkerAddress = () => {
     const address = new URL(options.worker, window.location.origin);
-    address.search = new URLSearchParams({ title: text.TITLE, body: text.BODY, icon: options.icon, open: options.open });
+    // With another version, the browser takes the new worker at once. Otherwise that can take a day.
+    address.search = new URLSearchParams({ version: options.version, title: text.TITLE, body: text.BODY, icon: options.icon, open: options.open });
 
     return address.href;
   };

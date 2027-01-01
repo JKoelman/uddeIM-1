@@ -141,6 +141,7 @@ final class UddeimPush extends CMSPlugin implements SubscriberInterface
                 'user'     => (int) $app->getIdentity()->id,
                 'key'      => (new Keys($this->getDatabase()))->getPublic(),
                 'worker'   => $media . 'js/worker.js',
+                'version'  => hash_file('crc32b', JPATH_ROOT . '/media/plg_system_uddeim_push/js/worker.js'),
                 'icon'     => $media . 'images/message.png',
                 'open'     => $this->getAddress('raw') . '&open=1',
                 'manifest' => $this->params->get('homescreen', 1) ? $this->getAddress('raw') . '&manifest=1' : '',

@@ -11,7 +11,8 @@ A notification of the browser when there is a new message in uddeIM, on a phone 
 ## Good to know
 
 - A click opens the message if exactly one is unread, otherwise the inbox. Users who are not logged in log in first.
-- While the user has a page of the site in use, there is no notification, except in Safari. Until the user looks at it, a later message changes the notification without a new sound.
+- While the user has a page of the site in use, there is no notification, except in Safari. Each message gives a new notification, which takes the place of the one before.
+- If a notification only appears in the notification center of Windows, without a banner or sound, look at the settings of Windows: **System > Notifications**, for the browser and for Do not disturb.
 - With **Also for notices** on No, there are no notifications for notices of extensions and for general messages.
 - A message that waits for approval gives a notification after the approval.
 - On an iPhone or iPad (iOS 16.4 or later), notifications only work after the user adds the site to the Home Screen and opens it there. With **iPhone and iPad: site as an app**, the plugin adds what is needed for this, if your template has no web app manifest.
