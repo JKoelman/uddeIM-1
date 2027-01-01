@@ -22,6 +22,9 @@ final class Sender
     /** Seconds that the push service keeps the signal for a device that is off. */
     private const KEEP = 86400;
 
+    /** The last answer of a push service: an HTTP status, 0 = no answer. */
+    private int $status = 0;
+
     /** @param string $site address of the site, so that a push service can find the sender after a problem */
     public function __construct(private Keys $keys, private Devices $devices, private string $site)
     {
@@ -49,6 +52,7 @@ final class Sender
             }
 
             foreach ($this->sendPart($multi, $part) as $id => $status) {
+                $this->status        = $status;
                 $answers[$status][] = $id;
 
                 if ($status >= 200 && $status < 300) {
@@ -76,6 +80,11 @@ final class Sender
         }
 
         return $accepted;
+    }
+
+    public function getStatus(): int
+    {
+        return $this->status;
     }
 
     /** @return int[] HTTP status by device, 0 = no answer */

@@ -30,7 +30,7 @@ final class UddeimPush extends CMSPlugin implements SubscriberInterface
     use DatabaseAwareTrait;
 
     /** Texts for the script, see push.js. */
-    private const TEXTS = ['TITLE', 'BODY', 'ON', 'OFF', 'OTHER', 'DENIED', 'INSECURE', 'UNSUPPORTED', 'IPHONE', 'FAILED', 'TEST_SENT', 'TEST_SHOWN', 'TEST_LATE', 'TEST_FAILED', 'LAST_NONE', 'LAST_ACCEPTED', 'LAST_REFUSED'];
+    private const TEXTS = ['TITLE', 'BODY', 'ON', 'OFF', 'OTHER', 'DENIED', 'INSECURE', 'UNSUPPORTED', 'IPHONE', 'FAILED', 'TEST_SENT', 'TEST_SHOWN', 'TEST_LATE', 'TEST_FAILED', 'TEST_LOGIN', 'LAST_NONE', 'LAST_ACCEPTED', 'LAST_REFUSED'];
 
     /** Recipients of the messages in this request, as keys. */
     private array $recipients = [];
@@ -213,7 +213,42 @@ final class UddeimPush extends CMSPlugin implements SubscriberInterface
             return;
         }
 
+        if ($input->post->getCmd('action') === 'test') {
+            $reason = $this->test();
+            $event->updateEventResult(['done' => $reason === '', 'reason' => $reason]);
+
+            return;
+        }
+
         $event->updateEventResult(['done' => $this->change()]);
+    }
+
+    /** @return string empty = sent, login, unknown (the site does not know this browser), or the answer of the push service (0 = none) */
+    private function test(): string
+    {
+        if (!$this->isMember() || !Session::checkToken()) {
+            return 'login';
+        }
+
+        $sender = $this->getSender(Uri::root());
+
+        try {
+            $endpoint = $this->getApplication()->getInput()->post->getRaw('endpoint', '');
+            $userId   = (int) $this->getApplication()->getIdentity()->id;
+            $own      = array_filter($this->getDevices()->find([$userId]), static fn ($device) => $device->endpoint === $endpoint);
+
+            if (!$own) {
+                return 'unknown';
+            }
+
+            if ($sender->send($own, true) > 0) {
+                return '';
+            }
+        } catch (\Throwable $e) {
+            $this->log($e);
+        }
+
+        return (string) $sender->getStatus();
     }
 
     /** When the last message was reported to this browser: at (seconds, 0 = never) and accepted. Without checked, known says nothing. */
@@ -264,11 +299,6 @@ final class UddeimPush extends CMSPlugin implements SubscriberInterface
                     $this->getDevices()->remove($userId, $endpoint);
 
                     return true;
-
-                case 'test':
-                    $own = array_filter($this->getDevices()->find([$userId]), static fn ($device) => $device->endpoint === $endpoint);
-
-                    return $own && $this->getSender(Uri::root())->send($own, true) > 0;
             }
         } catch (\Throwable $e) {
             $this->log($e);

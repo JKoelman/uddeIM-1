@@ -153,9 +153,18 @@
       new Promise((resolve, reject) => setTimeout(() => reject(new Error('The push service does not answer')), patience)),
     ]);
 
-    if (!await tell('on', subscription)) {
-      await subscription.unsubscribe();
+    let isKnown = false;
 
+    try {
+      isKnown = await tell('on', subscription);
+    } finally {
+      // Otherwise the page says that the notifications are on, and the site does not know this browser.
+      if (!isKnown) {
+        await subscription.unsubscribe();
+      }
+    }
+
+    if (!isKnown) {
       return false;
     }
 
@@ -217,11 +226,13 @@
     };
   };
 
-  const test = async () => {
+  const getFailure = (reason) => text.TEST_FAILED.replace('%s', reason);
+
+  const test = async (isAgain = false) => {
     const subscription = await getSubscription();
 
     if (!subscription) {
-      return text.TEST_FAILED;
+      return getFailure('browser');
     }
 
     // The worker looks here, see worker.js.
@@ -229,10 +240,22 @@
     setting.querySelector('[data-uddeim-push-state]').textContent = text.TEST_SENT;
     const stop = waitForTest();
 
-    if (!await tell('test', subscription)) {
-      stop();
+    const answer = await ask('test', subscription).catch(() => null);
 
-      return text.TEST_FAILED;
+    if (!answer?.done) {
+      stop();
+      const reason = answer?.reason ?? 'site';
+
+      if (reason === 'login') {
+        return text.TEST_LOGIN;
+      }
+
+      // The site or the push service does not know this browser any more, or not with this key. Then a new address helps.
+      if (!isAgain && ['unknown', '403', '404', '410'].includes(reason) && await subscribe(true).catch(() => false)) {
+        return test(true);
+      }
+
+      return getFailure(reason);
     }
 
     // The next text comes from the worker, maybe already.
@@ -362,7 +385,7 @@
   answerWorker();
   listen('[data-uddeim-push-on]', () => run(turnOn, text.FAILED));
   listen('[data-uddeim-push-off]', () => run(turnOff, text.FAILED));
-  listen('[data-uddeim-push-test]', () => run(test, text.TEST_FAILED));
+  listen('[data-uddeim-push-test]', () => run(() => test(), getFailure('browser')));
   listen('[data-uddeim-push-hide]', () => {
     write({ hidden: [...new Set([...(read().hidden || []), options.user])] });
     show();
