@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <extension type="plugin" group="system" method="upgrade">
 	<name>uddeIM Push</name>
-	<creationDate>2026-12-31</creationDate>
+	<creationDate>2027-01-01</creationDate>
 	<author>Stephan Slabihoud</author>
 	<copyright>Stephan Slabihoud. This is free software and you may redistribute it under the GPL. uddeIM comes with absolutely no warranty. For details, see the license at http://www.gnu.org/licenses/gpl.txt.</copyright>
 	<license>GNU/GPL version 3</license>
@@ -56,4 +56,7 @@
 			</fieldset>
 		</fields>
 	</config>
+	<updateservers>
+		<server type="extension" priority="1" name="uddeIM Push Update Site">https://raw.githubusercontent.com/slabbi/uddeIM/main/updates/plug_uddeim_push.xml</server>
+	</updateservers>
 </extension>

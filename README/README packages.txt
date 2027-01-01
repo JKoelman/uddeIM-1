@@ -43,6 +43,7 @@ plug_uddeim_jem_j50               add-on for the extension JEM
 plug_uddeim_jcomments_j50         add-on for the extension JComments
 plug_uddeim_ats_j50               add-on for Akeeba Ticket System
 plug_uddeim_chat_j50              chat window for private messages
+plug_uddeim_push_j50              notifications on phone and computer
 
 Install the "cb2_" packages with the plugin installer of Community
 Builder, all other packages with the Joomla extension installer.
@@ -205,6 +206,14 @@ Update uddeIM itself before this plugin, and enable the plugin after
 installation. In the settings of uddeIM, set "Integration > Other
 extensions may read messages" to "Only of the logged in user". Without
 this setting there is no window. This is a release candidate.
+
+
+plug_uddeim_push                                         (PLUGIN)
+------------------------------------------------------------------
+Not part of pkg_uddeim. A notification on the phone or computer when
+there is a new message, also while the site is closed (trial version).
+Needs a site with https. Enable the plugin after installation. Users
+turn on the notifications themselves, for each browser.
 
 
 plug_uddeim_privacy                                      (PLUGIN)
