@@ -103,6 +103,8 @@
   padding: .5rem;
   color: var(--uddeim-chat-accent-text);
   background: var(--uddeim-chat-accent);
+  /* The user's own messages have the same colour, so they must not touch the bar when they scroll below it. */
+  border-block-end: 2px solid var(--uddeim-chat-back);
 }
 
 .uddeim-chat-header button {
